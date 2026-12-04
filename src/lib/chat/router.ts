@@ -1,9 +1,17 @@
 import type { Provider } from "./models";
 import type { Retrieval } from "./retrieve";
 
-export type Route = "none" | "haiku" | "sol";
+export type Route = "none" | "haiku" | "luna" | "sonnet" | "sol" | "nemotron";
 
 export const SOL_THRESHOLD = 4;
+
+// Deterministic 50/50 sticky split by visitor id so follow-up turns reuse the same provider prompt cache.
+export function pickFastRoute(visitor: string | undefined): "haiku" | "luna" {
+  if (!visitor) return "haiku";
+  let sum = 0;
+  for (let i = 0; i < visitor.length; i++) sum = (sum + visitor.charCodeAt(i)) & 0xffff;
+  return sum % 2 === 0 ? "haiku" : "luna";
+}
 
 // A deterministic score for how hard a question is. No model call.
 export function complexity(retrieval: Pick<Retrieval, "resolved" | "facets">, question: string): number {
@@ -18,10 +26,10 @@ export function complexity(retrieval: Pick<Retrieval, "resolved" | "facets">, qu
   return score;
 }
 
-export function decideRoute(input: { empty: boolean; complexity: number; live: boolean; escalationAllowed: () => boolean }): Route {
+export function decideRoute(input: { empty: boolean; complexity: number; live: boolean; escalationAllowed: () => boolean; visitor?: string }): Route {
   if (input.empty) return "none";
-  if (input.complexity >= SOL_THRESHOLD && !input.live && input.escalationAllowed()) return "sol";
-  return "haiku";
+  if (input.complexity >= SOL_THRESHOLD && !input.live && input.escalationAllowed()) return "sonnet";
+  return pickFastRoute(input.visitor);
 }
 
 // For each isolate: 3 failures in 60 s open the circuit for 60 s.

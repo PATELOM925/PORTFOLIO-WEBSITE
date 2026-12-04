@@ -48,10 +48,16 @@
 .links {
   margin-left: auto;
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 
 .link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.35rem;
+  line-height: 1.2;
   color: var(--ttc-soft);
   text-decoration: none;
   font-size: 0.8rem;

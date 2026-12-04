@@ -16,35 +16,24 @@ test("homepage presents the current Canada job-search profile", async () => {
   assert.match(text, /Applied AI Engineer/);
   assert.match(text, /Aug 2026/);
   assert.match(text, /\+1 437-212-3702/);
-  assert.match(text, /BarLens/);
+  assert.match(text, /Barlens/);
   assert.match(text, /Sentiment Detection and Cross-Lingual Preservation/);
   assert.match(text, /Winner, AgentShyft Hackathon/);
 });
 
-test("featured work shows the five projects closest to the target roles, in order", async () => {
+test("selected work shows the six requested projects in order", async () => {
   const { response, text } = await fetchText("/");
   assert.equal(response.status, 200);
-
-  const featuredStart = text.indexOf("Featured Projects");
-  const featuredEnd = text.indexOf(">Blog<", featuredStart);
-  assert.ok(featuredStart >= 0 && featuredEnd > featuredStart, "featured projects section is rendered");
-
-  const featured = text.slice(featuredStart, featuredEnd);
-  const synapseIndex = featured.indexOf("Synapse AI");
-  const ttcIndex = featured.indexOf("TTC Pulse");
-  const remoteCodexIndex = featured.indexOf("Remote Codex Control");
-  const trafficIndex = featured.indexOf("Toronto Traffic Anomaly Detection");
-  const jsspIndex = featured.indexOf("LLMs for Job-Shop Scheduling");
-  assert.ok(synapseIndex >= 0, "Synapse AI is featured first");
-  assert.ok(ttcIndex > synapseIndex, "TTC follows Synapse AI");
-  assert.ok(remoteCodexIndex > ttcIndex, "Remote Codex Control follows TTC");
-  assert.ok(trafficIndex > remoteCodexIndex, "Toronto Traffic Anomaly Detection follows Remote Codex Control");
-  assert.ok(jsspIndex > trafficIndex, "LLMs for Job-Shop Scheduling follows Toronto Traffic Anomaly Detection");
-  assert.doesNotMatch(featured, /1Pour|BarLens/, "1Pour is experience, not a featured project");
-  assert.doesNotMatch(
-    featured,
-    /ChatPDF AI|Autograder|Legal Clarity|GreenArm|Interview Lens|ClawCompass/
-  );
+  const start = text.indexOf('<section id="projects"');
+  const selected = text.slice(start, text.indexOf("</section>", start));
+  const titles = ["TTC Pulse", "PDot", "Synapse AI", "Remote Codex Control", "Toronto Traffic Anomaly Detection", "Legal Clarity"];
+  let previous = -1;
+  for (const title of titles) {
+    const position = selected.indexOf(title);
+    assert.ok(position > previous, `${title} appears in the requested order`);
+    previous = position;
+  }
+  assert.doesNotMatch(selected, /1Pour|Bar[Ll]ens|LLMs for Job-Shop Scheduling/);
 });
 
 test("project catalog removes PixelVault and uses the exact Synapse AI name", async () => {
@@ -79,21 +68,31 @@ test("Remote Codex Control approval replay is prerendered and the project links 
 
   const redirect = await fetch(`${baseUrl}/go/project/remote-codex-control/demo`, { redirect: "manual" });
   assert.equal(redirect.status, 302);
-  assert.equal(new URL(redirect.headers.get("location"), baseUrl).pathname, "/demos/remote-codex-control");
+  assert.equal(new URL(redirect.headers.get("location"), baseUrl).hostname, "rcc.iampatelom.com");
 });
 
-test("BarLens is shown as experience only, with the resume bullets", async () => {
+test("Barlens is shown as experience only, with the resume bullets", async () => {
   const homepage = await fetchText("/");
   const projects = await fetchText("/projects");
 
   assert.equal(homepage.response.status, 200);
-  assert.match(homepage.text, /BarLens, Toronto/);
-  assert.match(homepage.text, /reduce manual work by 64%/);
-  assert.match(homepage.text, /POS reconciliation/);
-  assert.match(homepage.text, /Playwright e2e tests, CI checks and Sentry monitoring/);
-  assert.match(homepage.text, /serving dashboard endpoints in under 1\.5 s/);
-  assert.doesNotMatch(homepage.text, /20\+ locations|throughput by around 23%/);
-  assert.doesNotMatch(projects.text, /1Pour|BarLens/);
+  assert.match(homepage.text, /Barlens, Toronto/);
+  assert.match(homepage.text, /Jun 2026 - Nov 2026/);
+  assert.match(homepage.text, /Co-op: Jun - Aug 2026. Continued project development: Sep - Nov 2026/);
+  assert.match(homepage.text, /64%/);
+  assert.match(homepage.text, /LangSmith/);
+  assert.match(homepage.text, /10k concurrent users/);
+  assert.match(homepage.text, /human review to audit extraction quality/);
+  assert.match(homepage.text, /manual path when automated capture/);
+  assert.match(homepage.text, /Sharperly \(now Uarra\), Nigeria \(Remote\) \| Full-time/);
+  assert.match(homepage.text, /Aug 2024 - Aug 2025/);
+  assert.match(homepage.text, /Data Science Intern/);
+  assert.match(homepage.text, /Mar 2024 - Jul 2024/);
+  assert.doesNotMatch(homepage.text, /Dec 2024 - Aug 2025|Data Engineering Intern/);
+  assert.match(homepage.text, /usage and route analytics/);
+  assert.match(homepage.text, /actively used at 20\+ hospitality locations/);
+  assert.doesNotMatch(homepage.text, /throughput by around 23%/);
+  assert.doesNotMatch(projects.text, /1Pour|Bar[Ll]ens/);
   assert.doesNotMatch(homepage.text, /\/go\/project\/barlens/);
 
   const redirect = await fetch(`${baseUrl}/projects/barlens`, { redirect: "manual" });
@@ -111,20 +110,24 @@ test("homepage shows the current MSc GPA and full-time availability", async () =
 
 test("homepage sections follow the recruiter-first order", async () => {
   const { text } = await fetchText("/");
-  const order = ["experience", "education", "research", "projects", "skills", "blog", "fit-check", "contact"].map((id) =>
+  const order = ["projects", "experience", "education", "research", "skills", "blog", "fit-check", "contact"].map((id) =>
     text.indexOf(`<section id="${id}"`)
   );
   order.forEach((position, i) => assert.ok(position > 0, `section ${i} renders`));
   for (let i = 1; i < order.length; i++) assert.ok(order[i] > order[i - 1], "sections are in order");
 });
 
-test("featured projects carousel shows five cards and a link to all projects", async () => {
+test("selected projects show one visual card at a time with direct demo links", async () => {
   const { text } = await fetchText("/");
   const start = text.indexOf('<section id="projects"');
   const section = text.slice(start, text.indexOf("</section>", start));
-  assert.equal((section.match(/class="carousel-slide"/g) || []).length, 6);
-  assert.match(section, /Check all projects/);
-  assert.match(section, /href="\/projects"/);
+  assert.equal((section.match(/class="card project-spotlight"/g) || []).length, 6);
+  assert.match(section, /Previous project/);
+  assert.match(section, /Next project/);
+  assert.match(section, /Show PDot/);
+  assert.match(section, /rcc-demo.png/);
+  assert.match(section, /Simulated demo/);
+  assert.match(section, /All projects/);
 });
 
 test("floating Role Fit Check button links straight to the section", async () => {
@@ -193,7 +196,9 @@ test("TTC Pulse dashboard is prerendered and the project's demo link redirects t
   assert.match(demo.text, /TTC Pulse/);
   assert.match(demo.text, /Peak hours/);
   assert.match(demo.text, /723,518/);
-  assert.doesNotMatch(demo.text, /Awais Aziz|Muhammad Asad/);
+  assert.match(demo.text, /Awais built the original Streamlit chat/);
+  assert.match(demo.text, /Muhammad Asad/);
+  assert.match(demo.text, />Explore</);
 
   const redirect = await fetch(`${baseUrl}/go/project/ttc-interactive-dashboard/demo`, { redirect: "manual" });
   assert.equal(redirect.status, 302);
@@ -205,6 +210,20 @@ test("TTC Pulse dashboard is prerendered and the project's demo link redirects t
   const snapshot = await live.json();
   assert.ok(Array.isArray(snapshot.errors));
   if (live.status === 200) assert.ok(snapshot.alerts || snapshot.vehicles, "live route returns alerts or vehicles");
+});
+
+test("TTC Pulse explorer serves the historical rows for a route, a station and a line", async () => {
+  for (const [file, count] of [["bus-32", 20691], ["subway-kennedy-station", 11939], ["subway-line-1", 117640]]) {
+    const response = await fetch(`${baseUrl}/demos/ttc-pulse/explorer/${file}.json`);
+    assert.equal(response.status, 200);
+    const { rows, causes, directions } = await response.json();
+    assert.equal(rows.length, count);
+    assert.ok(rows.every(([date, hour, cause, , direction]) =>
+      date >= 20140101 && date <= 20260131 &&
+      (hour === null || hour >= 0 && hour <= 23) &&
+      typeof causes[cause] === "string" && typeof directions[direction] === "string"
+    ));
+  }
 });
 
 test("TTC Pulse Ask tab and chat route reject bad input and answer off-topic text from the index", async () => {
@@ -249,6 +268,7 @@ test("resume route serves the current PDF asset", async () => {
   const redirect = await fetch(`${baseUrl}/go/resume`, { redirect: "manual" });
   assert.equal(redirect.status, 302);
   assert.equal(new URL(redirect.headers.get("location")).pathname, "/assets/Om_Resume.pdf");
+  assert.equal(new URL(redirect.headers.get("location")).search, "?v=2026-11-19");
 
   const resume = await fetch(`${baseUrl}/assets/Om_Resume.pdf`);
   assert.equal(resume.status, 200);
@@ -266,8 +286,41 @@ test("downloadable resume contains the current Canadian facts", () => {
   const text = extracted.stdout.replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-");
   assert.match(text, /\+1 437-212-3702/);
   assert.match(text, /Applied AI Engineer/);
-  assert.match(text, /Jun 2026 - Aug 2026/);
+  assert.match(text, /Jun 2026 - Nov 2026/);
+  assert.match(text, /BarLens, Toronto/);
+
+  assert.match(text, /64%/);
+  assert.match(text, /LangSmith/);
+  assert.match(text, /10k concurrent users/);
+  assert.match(text, /Aug 2024 - Aug 2025/);
+  assert.match(text, /Data Engineering Intern/);
+  assert.match(text, /Uarra, Nigeria \(Remote\)/);
+
+  assert.doesNotMatch(text, /Dec 2024 - Aug 2025/);
   assert.match(text, /Remote Codex Control/);
   assert.match(text, /Specialization in Artificial Intelligence/);
   assert.doesNotMatch(text, /\+91|Gandhinagar, Gujarat|Final-year/);
+});
+
+
+test("resume project updates preserve ownership, methods and dataset grain", async () => {
+  const pdot = await fetchText("/projects/pdot");
+  assert.equal(pdot.response.status, 200);
+  assert.match(pdot.text, /OAuth with PKCE/);
+  assert.match(pdot.text, /Hash-pinned tool schemas/);
+  assert.match(pdot.text, /pgvector/);
+  const legal = await fetchText("/projects/legal-clarity");
+  assert.match(legal.text, /fuzzy matching/);
+  assert.match(legal.text, /English-to-Hindi/);
+  assert.doesNotMatch(legal.text, /I fine-tuned transformer/);
+  const remote = await fetchText("/projects/remote-codex-control");
+  assert.match(remote.text, /JSON-RPC/);
+  assert.match(remote.text, /idempotent approval callbacks/);
+  const ttc = await fetchText("/projects/ttc-interactive-dashboard");
+  assert.match(ttc.text, /SHA-256/);
+  assert.match(ttc.text, /1,111,831/);
+  assert.match(ttc.text, /1,086,378/);
+  const homepage = await fetchText("/");
+  assert.match(homepage.text, /250 rows/);
+  assert.match(homepage.text, /4,096-token context window/);
 });

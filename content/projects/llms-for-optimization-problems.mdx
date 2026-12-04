@@ -18,6 +18,7 @@ pipeline: ["JSSP instance", "Disjunctive graph", "Serialized constraints", "4-bi
 ## Highlights
 - Fine-tuned Llama 3.1 8B with 4-bit QLoRA (Unsloth) on an NVIDIA RTX A6000, in a graph-augmented pipeline that converts each instance into a disjunctive graph (PyTorch Geometric) serialized into the prompt.
 - Pre-processed the noisy STARJOB dataset (~130k to 9,525 usable instances), cutting fine-tuning runtime from 70h to 11.5h.
+- Built a benchmark-to-graph prompt converter and traced generation failures to prompts exceeding the 4,096-token context window.
 
 Course research project under Prof. Aijun An at York University, built in a team of three.
 

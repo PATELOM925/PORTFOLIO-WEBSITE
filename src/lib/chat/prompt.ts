@@ -76,8 +76,8 @@ export function buildUserTurn(question: string, chunks: Chunk[], mode: Mode, now
 
 export type HistoryItem = { role: "user" | "assistant"; text: string };
 
-// At most 4 messages that alternate and end with an assistant message. Dropped when over 800 tokens.
-export function trimHistory(history: HistoryItem[] | undefined): ChatMessage[] {
+// At most 4 messages that alternate and end with an assistant message. Drops the oldest pair first if over maxTokens.
+export function trimHistory(history: HistoryItem[] | undefined, maxTokens = 800): ChatMessage[] {
   if (!history?.length) return [];
   const clean = history
     .filter((h) => (h.role === "user" || h.role === "assistant") && typeof h.text === "string" && h.text.trim())
@@ -90,6 +90,8 @@ export function trimHistory(history: HistoryItem[] | undefined): ChatMessage[] {
   while (out.length && out[out.length - 1].role !== "assistant") out.pop();
   let tail = out.slice(-4);
   while (tail.length && tail[0].role !== "user") tail = tail.slice(1);
-  const tokens = tail.reduce((sum, m) => sum + estimateTokens(m.content), 0);
-  return tokens > 800 ? [] : tail;
+  while (tail.length >= 2 && tail.reduce((sum, m) => sum + estimateTokens(m.content), 0) > maxTokens) {
+    tail = tail.slice(2);
+  }
+  return tail;
 }

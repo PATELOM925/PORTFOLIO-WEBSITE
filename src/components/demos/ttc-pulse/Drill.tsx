@@ -101,6 +101,11 @@ export function drillEntity(mode: Mode, id: string): DrillEntity | undefined {
   return INDEX.find((e) => e.mode === mode && e.id === id);
 }
 
+export function drillChoices(mode: Mode, scope: Scope) {
+  return INDEX.filter((e) => e.mode === mode && e.scope === scope)
+    .sort((a, b) => entityLabel(a).localeCompare(entityLabel(b), "en", { numeric: true }));
+}
+
 export function entityLabel(e: DrillEntity) {
   if (e.scope === "station") return e.name;
   if (e.scope === "line") return `Line ${e.id.replace("line-", "")}${e.name ? ` ${e.name.replace(/ Line$/, "")}` : ""}`;
@@ -154,7 +159,8 @@ export function DrillDown({
   onPick,
   cascade = {},
   onCascade,
-  onExit
+  onExit,
+  onExplore
 }: {
   mode: Mode;
   entityId: string | null;
@@ -162,6 +168,7 @@ export function DrillDown({
   cascade?: Cascade;
   onCascade?: (next: Cascade) => void;
   onExit?: () => void;
+  onExplore?: (entity: DrillEntity) => void;
 }) {
   const metric = cascade.k ?? "n";
   const found = entityId ? drillEntity(mode, entityId) : undefined;
@@ -191,6 +198,7 @@ export function DrillDown({
       </div>
 
       <div className={css.controls}>
+        {onExplore ? <button type="button" className={css.back} onClick={() => onExplore(entity)}>Filter or compare</button> : null}
         <Picker key={`${mode}-${scope}`} list={list} entity={entity} scope={scope} metric={metric} rank={rank} onPick={onPick} />
         <div className={`${styles.toggle} ${css.metric}`} role="group" aria-label="Sort metric">
           {METRICS.map((m) => (

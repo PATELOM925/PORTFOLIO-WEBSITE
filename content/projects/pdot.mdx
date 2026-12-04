@@ -1,0 +1,28 @@
+---
+title: "PDot"
+slug: "pdot"
+date: "2026-10-31"
+preview: "Personal AI assistant with open-weight models, read-only MCP connections, schema-change guards and document memory."
+tags: ["AI Agents", "MCP", "OAuth", "pgvector", "Security"]
+status: "published"
+thumbnail: "/assets/projects/pdot-live.png"
+github: "https://github.com/PATELOM925/P-Dot"
+featured: false
+demoUrl: "https://pdot.iampatelom.com"
+problem: "A personal assistant needs useful context from connected tools while keeping access and model calls under clear controls."
+approach: "I built an MCP client, read-only tool connections, schema hash checks, a four-tier rule-based model router and document memory with pgvector."
+result: "A personal assistant using NVIDIA Nemotron and Qwen3 embeddings on Nebius, with explicit checks before calling connected tools."
+category: "Applied AI & Agents"
+pipeline: ["User question", "Rule-based model routing", "Read-only MCP tools", "Schema hash check", "Document retrieval", "Answer"]
+---
+## Highlights
+
+- Shipped a personal assistant using open-weight models on Nebius: NVIDIA Nemotron for generation and Qwen3 embeddings for retrieval.
+- Built an MCP client with Streamable HTTP and OAuth with PKCE. Connected Notion, Linear, Todoist and GitHub with read-only access.
+- Hash-pinned tool schemas and blocked calls when a tool definition changed to guard against tool poisoning.
+- Routed requests across four model tiers with rules that require no extra model call.
+- Added long-term memory over user documents with pgvector search.
+
+## Scope
+
+Project work from September to October 2026. Tool access is read-only; schema checks control whether a tool call can proceed.

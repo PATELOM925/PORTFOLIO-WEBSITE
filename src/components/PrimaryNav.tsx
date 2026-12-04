@@ -1,5 +1,6 @@
 "use client";
 
+import { Chevron } from "@/components/Chevron";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -147,7 +148,7 @@ export function PrimaryNav({ items }: PrimaryNavProps) {
             onClick={() => setMoreOpen((open) => !open)}
           >
             More
-            <span className="nav-caret" aria-hidden="true" />
+            <Chevron direction="down" className="nav-caret" />
           </button>
           {moreOpen ? (
             <div id="nav-more-menu" className="nav-more-menu">

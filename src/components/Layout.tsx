@@ -7,18 +7,22 @@ import { navigation, siteConfig, socialLinks } from "@/config/site";
 
 interface LayoutProps {
   children: ReactNode;
+  roleLine?: string;
   /** Show the floating Role Fit Check button. Set it to false on pages where the button covers long text. */
   showAssistant?: boolean;
 }
 
-export function Layout({ children, showAssistant = true }: LayoutProps) {
+export function Layout({ children, roleLine, showAssistant = true }: LayoutProps) {
   return (
     <div className="app-shell">
-      <header className="site-header">
+      <header className={roleLine ? "site-header site-header-with-role" : "site-header"}>
         <div className="container header-inner">
           <Link href="/" className="brand" aria-label={`${siteConfig.name}, home`}>
             <Image src={siteConfig.logoPath} alt="" width={34} height={34} />
-            <span>{siteConfig.name}</span>
+            <span className="brand-copy">
+              <span>{siteConfig.name}</span>
+              {roleLine ? <span className="header-role" aria-hidden="true">{roleLine}</span> : null}
+            </span>
           </Link>
           <PrimaryNav items={navigation} />
         </div>

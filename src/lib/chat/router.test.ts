@@ -5,36 +5,42 @@ import test from "node:test";
 import type { Mode } from "./corpus";
 import { resolveEntities } from "./resolve";
 import { retrieve } from "./retrieve";
-import { CircuitBreaker, complexity, decideRoute, SOL_THRESHOLD } from "./router";
+import { CircuitBreaker, complexity, decideRoute, pickFastRoute, SOL_THRESHOLD } from "./router";
 
-function routeOf(question: string, mode: Mode, allowed = true) {
+function routeOf(question: string, mode: Mode, allowed = true, visitor?: string) {
   const retrieval = retrieve(question, mode, resolveEntities(question, mode), { budget: 3000 });
   const score = complexity(retrieval, question);
-  return { score, route: decideRoute({ empty: retrieval.empty, complexity: score, live: retrieval.facets.live, escalationAllowed: () => allowed }) };
+  return { score, route: decideRoute({ empty: retrieval.empty, complexity: score, live: retrieval.facets.live, escalationAllowed: () => allowed, visitor }) };
 }
 
 test("random letters route to none", () => {
   assert.equal(routeOf("asdfgh", "bus").route, "none");
 });
 
-test("simple questions route to haiku", () => {
-  for (const q of ["Which bus route has the most delay events?", "Compare routes 32 and 52.", "What is k for subway stations?"]) assert.equal(routeOf(q, "bus").route, "haiku", q);
+test("simple questions split evenly between haiku and luna by visitor id", () => {
+  for (const q of ["Which bus route has the most delay events?", "Compare routes 32 and 52.", "What is k for subway stations?"]) {
+    assert.equal(routeOf(q, "bus", true, "v0").route, "haiku", q);
+    assert.equal(routeOf(q, "bus", true, "v1").route, "luna", q);
+  }
+  assert.equal(pickFastRoute("v0"), "haiku");
+  assert.equal(pickFastRoute("v1"), "luna");
 });
 
-test("a five-entity comparison with a year routes to sol", () => {
+test("a five-entity comparison with a year routes to sonnet", () => {
   const q = "Compare routes 32, 52, 29, 36 and 54 on delay events in 2023. For each route, name the cause with the most events, and explain what the difference means for riders.";
   const { score, route } = routeOf(q, "bus");
   assert.ok(score >= SOL_THRESHOLD, `complexity ${score}`);
-  assert.equal(route, "sol");
+  assert.equal(route, "sonnet");
 });
 
-test("a hard question goes to haiku when escalation is not allowed", () => {
+test("a hard question goes to the fast model when escalation is not allowed", () => {
   const q = "Compare routes 32, 52, 29, 36 and 54 on delay events in 2023. For each route, name the cause with the most events, and explain what the difference means for riders.";
-  assert.equal(routeOf(q, "bus", false).route, "haiku");
+  assert.equal(routeOf(q, "bus", false, "v0").route, "haiku");
+  assert.equal(routeOf(q, "bus", false, "v1").route, "luna");
 });
 
-test("a live question never routes to sol", () => {
-  assert.equal(decideRoute({ empty: false, complexity: 6, live: true, escalationAllowed: () => true }), "haiku");
+test("a live question never routes to sonnet", () => {
+  assert.equal(decideRoute({ empty: false, complexity: 6, live: true, escalationAllowed: () => true, visitor: "v0" }), "haiku");
 });
 
 test("escalation is checked only for hard questions", () => {
@@ -43,12 +49,12 @@ test("escalation is checked only for hard questions", () => {
   assert.equal(calls, 0);
 });
 
-test("the traffic file sends 2 or fewer of 200 questions to sol", () => {
+test("the traffic file sends 2 or fewer of 200 questions to sonnet", () => {
   const traffic = JSON.parse(fs.readFileSync(path.join(process.cwd(), "scripts/ttc-chat-traffic.json"), "utf8")) as { items: { question: string; mode: Mode }[] };
   assert.equal(traffic.items.length, 200);
-  const sol = traffic.items.filter((item) => routeOf(item.question, item.mode).route === "sol");
-  assert.ok(sol.length <= 2, `${sol.length} to sol: ${sol.map((s) => s.question).join(" | ")}`);
-  assert.ok(sol.length >= 1, "the hard items reach sol");
+  const escalated = traffic.items.filter((item) => routeOf(item.question, item.mode).route === "sonnet");
+  assert.ok(escalated.length <= 2, `${escalated.length} to sonnet: ${escalated.map((s) => s.question).join(" | ")}`);
+  assert.ok(escalated.length >= 1, "the hard items reach sonnet");
 });
 
 test("the circuit opens after 3 failures in 60 s and closes after 60 s", () => {

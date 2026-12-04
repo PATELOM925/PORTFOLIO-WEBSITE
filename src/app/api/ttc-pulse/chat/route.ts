@@ -1,12 +1,13 @@
 import { answerStream, type ForcedRoute } from "@/lib/chat/answer";
-import { chatEnv, secret } from "@/lib/chat/cf";
+import { cachedSseResponse, chatCacheKey, edgeCache, isCacheable, teeForCache } from "@/lib/chat/cache";
+import { chatEnv, later, secret } from "@/lib/chat/cf";
 import { MAX_BODY_BYTES, budgetProbe, checkLimits, dailyAllowed, escalationAllowed, isEvalRequest, validateBody, verifyTurnstile, visitorKey } from "@/lib/chat/guard";
 import { loadLiveChunk } from "@/lib/chat/live-chunk";
 import { writeAnswer } from "@/lib/chat/log";
 
 export const dynamic = "force-dynamic";
 
-const FORCED: ForcedRoute[] = ["none", "haiku", "luna", "sol", "probe-anthropic", "probe-openai"];
+const FORCED: ForcedRoute[] = ["none", "haiku", "luna", "sonnet", "sol", "nemotron", "probe-anthropic", "probe-openai"];
 const noted = new Set<string>();
 // One log line for each isolate when an optional part is not set.
 function noteOnce(key: string) {
@@ -51,17 +52,36 @@ export async function POST(request: Request) {
   const forceHeader = request.headers.get("x-chat-eval-route") as ForcedRoute | null;
   const forceRoute = isEval && forceHeader && FORCED.includes(forceHeader) ? forceHeader : undefined;
   const origin = new URL(request.url).origin;
-  const stream = answerStream(
+
+  const cache = edgeCache();
+  const canCache = Boolean(cache && isCacheable({ question: body.question, historyLength: body.history.length, isEval, forceRoute }));
+  const cacheKey = canCache ? chatCacheKey(origin, body.mode, body.question) : null;
+  if (cache && cacheKey) {
+    const hit = await cache.match(cacheKey);
+    if (hit) {
+      return new Response(hit.body, {
+        status: 200,
+        headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store, no-transform", "x-accel-buffering": "no", "x-ttc-chat-cache": "HIT" }
+      });
+    }
+  }
+
+  let stream = answerStream(
     { requestId: crypto.randomUUID(), question: body.question, mode: body.mode, history: body.history, visitor, forceRoute, signal: request.signal },
     {
-      keys: { anthropic: secret("ANTHROPIC_API_KEY"), openai: secret("OPENAI_API_KEY") },
+      keys: { anthropic: secret("ANTHROPIC_API_KEY"), openai: secret("OPENAI_API_KEY"), nvidia: secret("NVIDIA_API_KEY") },
       escalationAllowed: () => escalationAllowed(env, visitor),
       dailyAllowed: () => dailyAllowed(env, "answer"),
       loadLive: (mode) => loadLiveChunk(origin, mode),
       log: (entry) => writeAnswer(env, entry)
     }
   );
+  if (cache && cacheKey) {
+    stream = teeForCache(stream, (sseText) => {
+      later(cache.put(cacheKey, cachedSseResponse(sseText)));
+    });
+  }
   return new Response(stream, {
-    headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store, no-transform", "x-accel-buffering": "no" }
+    headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store, no-transform", "x-accel-buffering": "no", "x-ttc-chat-cache": "MISS" }
   });
 }

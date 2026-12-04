@@ -3,6 +3,7 @@ import type { Chunk, Mode } from "./corpus";
 import { MODELS, PROBE_BAD_ID, type ModelKey } from "./models";
 import { buildUserTurn, stableSystem, trimHistory, type HistoryItem } from "./prompt";
 import { streamAnthropic } from "./providers/anthropic";
+import { streamNvidia } from "./providers/nvidia";
 import { streamOpenAi } from "./providers/openai";
 import { NO_USAGE, ProviderError, type ProviderEvent, type ProviderStream, type Usage } from "./providers/types";
 import { resolveEntities } from "./resolve";
@@ -23,7 +24,7 @@ export const MESSAGES = {
 };
 
 // "probe" is for the eval only: it sends an id that is not a model and expects a config error.
-export type ForcedRoute = "none" | "haiku" | "luna" | "sol" | "probe-anthropic" | "probe-openai";
+export type ForcedRoute = "none" | "haiku" | "luna" | "sonnet" | "sol" | "nemotron" | "probe-anthropic" | "probe-openai";
 
 export type AnswerInput = {
   requestId: string;
@@ -36,13 +37,13 @@ export type AnswerInput = {
 };
 
 export type AnswerDeps = {
-  keys: { anthropic?: string; openai?: string };
+  keys: { anthropic?: string; openai?: string; nvidia?: string };
   escalationAllowed: () => Promise<boolean>;
   // The daily cap for model answers. Not set in unit tests.
   dailyAllowed?: () => Promise<boolean>;
   loadLive: (mode: Mode) => Promise<Chunk | null>;
   log: (entry: AnswerLog) => void;
-  streams?: { anthropic: ProviderStream; openai: ProviderStream };
+  streams?: { anthropic: ProviderStream; openai: ProviderStream; nvidia?: ProviderStream };
   breaker?: CircuitBreaker;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
@@ -56,7 +57,7 @@ export type AnswerDeps = {
 type Attempt = { key: ModelKey; retry: boolean; probe?: boolean };
 
 // Time to the first text token. Sol reasons before it writes, so it gets longer. The 25 s deadline still applies.
-const FIRST_TOKEN_MS: Record<ModelKey, number> = { haiku: 8000, luna: 8000, sol: 15000 };
+const FIRST_TOKEN_MS: Record<ModelKey, number> = { haiku: 8000, luna: 8000, sonnet: 15000, sol: 15000, nemotron: 10000 };
 
 // Holds back a "[" until its "]" arrives, then keeps only the ids that were sent.
 export class CitationFilter {
@@ -156,19 +157,24 @@ export function answerStream(input: AnswerInput, deps: AnswerDeps): ReadableStre
   return readable;
 }
 
-function attemptsFor(route: Route, forced: ForcedRoute | undefined): Attempt[][] {
+function attemptsFor(route: Route, forced: ForcedRoute | undefined, hasNvidia: boolean): Attempt[][] {
   if (forced === "probe-anthropic") return [[{ key: "haiku", retry: false, probe: true }]];
   if (forced === "probe-openai") return [[{ key: "luna", retry: false, probe: true }]];
-  if (forced === "haiku" || forced === "luna" || forced === "sol") return [[{ key: forced, retry: forced !== "sol" }]];
-  if (route === "sol") return [[{ key: "sol", retry: false }], [{ key: "haiku", retry: false }], [{ key: "luna", retry: true }]];
-  return [[{ key: "haiku", retry: true }], [{ key: "luna", retry: true }]];
+  if (forced === "haiku" || forced === "luna" || forced === "sonnet" || forced === "sol" || forced === "nemotron") {
+    return [[{ key: forced, retry: forced === "haiku" || forced === "luna" }]];
+  }
+  const tier3: Attempt[][] = hasNvidia ? [[{ key: "nemotron", retry: false }]] : [];
+  if (route === "sonnet") return [[{ key: "sonnet", retry: false }], [{ key: "sol", retry: false }], [{ key: "luna", retry: true }], [{ key: "haiku", retry: true }], ...tier3];
+  if (route === "sol") return [[{ key: "sol", retry: false }], [{ key: "haiku", retry: false }], [{ key: "luna", retry: true }], ...tier3];
+  if (route === "luna") return [[{ key: "luna", retry: true }], [{ key: "haiku", retry: true }], ...tier3];
+  return [[{ key: "haiku", retry: true }], [{ key: "luna", retry: true }], ...tier3];
 }
 
 async function run(input: AnswerInput, deps: AnswerDeps, send: (event: string, data: unknown) => void, isClosed: () => boolean = () => false) {
   const now = deps.now ?? Date.now;
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const random = deps.random ?? Math.random;
-  const streams = deps.streams ?? { anthropic: streamAnthropic, openai: streamOpenAi };
+  const streams = { anthropic: deps.streams?.anthropic ?? streamAnthropic, openai: deps.streams?.openai ?? streamOpenAi, nvidia: deps.streams?.nvidia ?? streamNvidia };
   const breaker = deps.breaker ?? sharedBreaker;
   const started = now();
   const deadline = new AbortController();
@@ -191,14 +197,15 @@ async function run(input: AnswerInput, deps: AnswerDeps, send: (event: string, d
   // Take the daily answer unit first, so a capped day does not also spend a Sol unit. The index answer needs no unit.
   const capped = forced !== "none" && !retrieval.empty && deps.dailyAllowed ? !(await deps.dailyAllowed()) : false;
   if (forced === "none") route = "none";
-  else if (forced) route = forced === "sol" ? "sol" : "haiku";
+  else if (forced === "sonnet" || forced === "sol" || forced === "luna" || forced === "haiku" || forced === "nemotron") route = forced;
+  else if (forced) route = "haiku";
   else {
     const hard = !capped && !retrieval.empty && score >= 4 && !retrieval.facets.live;
     const allowed = hard ? await deps.escalationAllowed() : false;
-    route = decideRoute({ empty: retrieval.empty, complexity: score, live: retrieval.facets.live, escalationAllowed: () => allowed });
-    escalated = route === "sol";
+    route = decideRoute({ empty: retrieval.empty, complexity: score, live: retrieval.facets.live, escalationAllowed: () => allowed, visitor: input.visitor });
+    escalated = route === "sonnet" || route === "sol";
   }
-  if (route === "sol") retrieval = retrieve(input.question, input.mode, resolution, { budget: MODELS.sol.contextBudget, live, extraEntities: true });
+  if (route === "sonnet" || route === "sol") retrieval = retrieve(input.question, input.mode, resolution, { budget: MODELS[route].contextBudget, live, extraEntities: true });
 
   const log: AnswerLog = {
     route,
@@ -274,7 +281,7 @@ async function run(input: AnswerInput, deps: AnswerDeps, send: (event: string, d
   const errors: string[] = [];
   let firstGroup = true;
 
-  for (const group of attemptsFor(route, forced)) {
+  for (const group of attemptsFor(route, forced, Boolean(deps.keys.nvidia))) {
     const provider = MODELS[group[0].key].provider;
     if (!forced && breaker.isOpen(provider)) {
       errors.push(`${group[0].key}:circuit_open`);
@@ -290,14 +297,15 @@ async function run(input: AnswerInput, deps: AnswerDeps, send: (event: string, d
       deadline.signal.addEventListener("abort", stopAttempt);
       const key = attempt.key;
       const spec = MODELS[key];
-      const apiKey = spec.provider === "anthropic" ? deps.keys.anthropic : deps.keys.openai;
+      const apiKey = spec.provider === "anthropic" ? deps.keys.anthropic : spec.provider === "openai" ? deps.keys.openai : deps.keys.nvidia;
       if (!apiKey) {
         errors.push(`${key}:config_error:no_key`);
         log.errorCode = "config_error";
         deadline.signal.removeEventListener("abort", stopAttempt);
         break;
       }
-      const stream = (spec.provider === "anthropic" ? streams.anthropic : streams.openai)({
+      const streamFn = spec.provider === "anthropic" ? streams.anthropic : spec.provider === "openai" ? streams.openai : streams.nvidia;
+      const stream = streamFn({
         model: key,
         modelId: attempt.probe ? PROBE_BAD_ID : spec.id,
         system,

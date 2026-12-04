@@ -5,8 +5,9 @@ date: "2026-05-14"
 preview: "Human-approval layer for autonomous coding agents: approve, steer or deny each tool action from a private Telegram chat while execution stays local."
 tags: ["AI Agents", "HITL", "TypeScript", "SQLite", "Security"]
 status: "published"
+thumbnail: "/assets/projects/rcc-demo.png"
 github: "https://github.com/PATELOM925/Remote-Codex-Control-Public"
-demoUrl: "/demos/remote-codex-control"
+demoUrl: "https://rcc.iampatelom.com"
 featured: true
 featuredOrder: 3
 problem: "Autonomous coding agents run commands and edit files on your machine, but approvals are stuck at the desk. Stepping away means the agent either stalls or runs without review."
@@ -18,17 +19,17 @@ pipeline: ["Agent requests an action", "Policy checks", "Approval sent to Telegr
 ---
 ## Highlights
 - Built a human-approval layer for autonomous coding agents: an operator approves, steers or denies each tool action from a private Telegram chat while execution stays on the local machine.
-- Directed AI coding agents to produce 17k+ lines of TypeScript with SQLite state, a chat allowlist, stale-approval protection and a documented threat model.
+- Integrated the agent's app server over JSON-RPC with a policy engine and idempotent approval callbacks. Released the project under the MIT license.
 
 ## Try it
 
 - [Approval replay](/demos/remote-codex-control): step through a real session between an operator and a coding agent.
-- [Web console demo](https://rcc-demo.iampatelom.workers.dev): the project's web console on a simulated Mac. It uses made-up data and makes no network calls.
+- [Web console demo](https://rcc.iampatelom.com): the project's web console on a simulated Mac. It uses made-up data and makes no network calls.
 - One-line install on a Mac, with a guided setup for your own Telegram bot: see the [README](https://github.com/PATELOM925/Remote-Codex-Control-Public#quick-install).
 
 ## How it works
 
-- Connects to the coding agent's app server and streams turn and tool-call events to the operator.
+- Connects to the coding agent's app server over JSON-RPC and streams turn and tool-call events to the operator.
 - Routes command, file-change and permission requests to Telegram with the project, thread and action shown.
 - Accepts replies only from allowlisted chat IDs and rejects expired or superseded approvals.
 - Records agent events and approvals in a local SQLite journal.

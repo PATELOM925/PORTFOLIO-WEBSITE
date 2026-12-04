@@ -1,5 +1,7 @@
 "use client";
 
+import { SourceLink } from "@/components/ProjectLinkIcons";
+
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import causesFile from "@/demos/ttc-pulse/data/causes.json";
@@ -13,12 +15,13 @@ import timeFile from "@/demos/ttc-pulse/data/time.json";
 import { Bars, Columns, Heatmap, LineChart, NetworkMap, Scatter, SizeLegend, Swatch, TipLayer, formatCount, pad2, type ScatterPoint } from "./charts";
 import styles from "./TtcPulse.module.css";
 import { DrillDown, drillEntity, readCascade, writeCascade, type Cascade } from "./Drill";
+import { Explorer, exploreEntity, readExplore, writeExplore, type ExploreFilters } from "./Explorer";
 import { AskView } from "./Ask";
 import { LiveView } from "./Live";
 import { Kpis, Panel } from "./ui";
 
 type Mode = "bus" | "streetcar" | "subway";
-type View = "overview" | "hotspots" | "time" | "causes" | "drill" | "live" | "quality" | "ask";
+type View = "overview" | "hotspots" | "time" | "causes" | "drill" | "explore" | "live" | "quality" | "ask";
 type Pair = [string, number];
 type ModeOverview = {
   total: number;
@@ -63,11 +66,12 @@ const TABS: { id: View; label: string }[] = [
   { id: "hotspots", label: "Hotspots" },
   { id: "time", label: "Time" },
   { id: "causes", label: "Causes" },
+  { id: "explore", label: "Explore" },
   { id: "live", label: "Live" },
   { id: "quality", label: "Quality" },
   { id: "ask", label: "Ask" }
 ];
-const VIEW_IDS: View[] = ["overview", "hotspots", "time", "causes", "drill", "live", "quality", "ask"];
+const VIEW_IDS: View[] = ["overview", "hotspots", "time", "causes", "drill", "explore", "live", "quality", "ask"];
 // Old links from the first version of this page.
 const OLD_VIEWS: Record<string, View> = { alerts: "live", rows: "quality", ai: "overview" };
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -106,12 +110,12 @@ function causeSplit(causes: Pair[], total: number) {
 // The last year in which a mode has cause names, not only raw codes.
 const namedYears = (mode: Mode) => YEARS.filter((year) => (CAUSES[mode].codeShare.find(([y]) => y === year)?.[1] ?? 0) < 99);
 
-function readHash(): { view: View; mode: Mode; id: string | null; drill: Cascade } {
+function readHash(): { view: View; mode: Mode; id: string | null; drill: Cascade; explore: ExploreFilters } {
   const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.hash.slice(1));
   const raw = params.get("view") ?? "overview";
   const view = VIEW_IDS.includes(raw as View) ? (raw as View) : (OLD_VIEWS[raw] ?? "overview");
   const mode = MODES.some((m) => m.id === params.get("mode")) ? (params.get("mode") as Mode) : "bus";
-  return { view, mode, id: params.get("id"), drill: readCascade(params) };
+  return { view, mode, id: params.get("id"), drill: readCascade(params), explore: readExplore(params, mode) };
 }
 
 export function TtcPulseDashboard({ techPost }: { techPost: { href: string; title: string } | null }) {
@@ -119,6 +123,7 @@ export function TtcPulseDashboard({ techPost }: { techPost: { href: string; titl
   const [mode, setMode] = useState<Mode>("bus");
   const [entityId, setEntityId] = useState<string | null>(null);
   const [drill, setDrill] = useState<Cascade>({});
+  const [explore, setExplore] = useState(() => exploreEntity("bus"));
 
   useEffect(() => {
     const apply = () => {
@@ -127,25 +132,31 @@ export function TtcPulseDashboard({ techPost }: { techPost: { href: string; titl
       setMode(state.mode);
       setEntityId(state.id);
       setDrill(state.drill);
+      setExplore(state.explore);
     };
     apply();
     window.addEventListener("hashchange", apply);
     return () => window.removeEventListener("hashchange", apply);
   }, []);
 
-  function go(next: Partial<{ view: View; mode: Mode; id: string | null; drill: Cascade }>) {
-    const state = { view, mode, id: entityId, drill, ...next };
-    if (next.mode && next.mode !== mode && next.id === undefined) state.id = null;
+  function go(next: Partial<{ view: View; mode: Mode; id: string | null; drill: Cascade; explore: ExploreFilters }>) {
+    const state = { view, mode, id: entityId, drill, explore, ...next };
+    if (next.mode && next.mode !== mode) {
+      if (next.id === undefined) state.id = null;
+      state.explore = { ...explore, ids: [], scope: exploreEntity(next.mode).scope, cause: "" };
+    }
     if (next.drill === undefined && (state.id !== entityId || state.mode !== mode)) state.drill = { k: drill.k };
     setView(state.view);
     setMode(state.mode);
     setEntityId(state.id);
     setDrill(state.drill);
+    setExplore(state.explore);
     const params = new URLSearchParams();
     if (state.view !== "overview") params.set("view", state.view);
     if (state.mode !== "bus") params.set("mode", state.mode);
     if (state.id) params.set("id", state.id);
     if (state.view === "drill") writeCascade(params, state.drill);
+    if (state.view === "explore") writeExplore(params, state.mode, state.explore);
     const hash = params.toString();
     window.history.replaceState(null, "", hash ? `#${hash}` : window.location.pathname);
   }
@@ -167,9 +178,7 @@ export function TtcPulseDashboard({ techPost }: { techPost: { href: string; titl
                 How it works
               </Link>
             ) : null}
-            <a href="https://github.com/PATELOM925/TTC-PULSE" className={styles.link} target="_blank" rel="noreferrer">
-              GitHub
-            </a>
+            <SourceLink href="https://github.com/PATELOM925/TTC-PULSE" label="View TTC Pulse source on GitHub" />
           </div>
         </header>
 
@@ -203,7 +212,15 @@ export function TtcPulseDashboard({ techPost }: { techPost: { href: string; titl
             cascade={drill}
             onCascade={(next) => go({ drill: next })}
             onExit={() => go({ view: "overview" })}
+            onExplore={(entity) => go({
+              view: "explore",
+              id: null,
+              explore: explore.ids.includes(entity.id) && explore.scope === entity.scope ? explore : exploreEntity(mode, entity),
+            })}
           />
+        ) : null}
+        {view === "explore" ? (
+          <Explorer mode={mode} filters={explore} onChange={(next) => go({ explore: next })} onDetail={openEntity} />
         ) : null}
         {view === "live" ? <LiveView mode={mode} openEntity={openEntity} /> : null}
         {view === "quality" ? <Quality mode={mode} /> : null}
@@ -266,7 +283,7 @@ function Overview({ mode, go, openEntity }: { mode: Mode; go: (next: { view: Vie
         ]}
       />
       <div className={styles.grid}>
-        <Panel title={mode === "subway" ? "Worst stations" : "Worst routes"} note="by delay events" action={() => go({ view: "hotspots" })}>
+        <Panel title={mode === "subway" ? "Stations with most delays" : "Routes with most delays"} note="by recorded events" action={() => go({ view: "hotspots" })}>
           <Bars
             items={ENTITIES[mode].slice(0, 10).map((e) => ({
               key: e.id,

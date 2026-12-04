@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RccReplayDemo } from "@/components/demos/RccReplayDemo";
 import { Layout } from "@/components/Layout";
+import { SourceLink } from "@/components/ProjectLinkIcons";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -41,9 +42,7 @@ export default function RemoteCodexControlDemoPage() {
           <Link href="/projects/remote-codex-control" className="text-link">
             Project page
           </Link>
-          <a href="https://github.com/PATELOM925/Remote-Codex-Control-Public" target="_blank" rel="noreferrer">
-            GitHub repository
-          </a>
+          <SourceLink href="https://github.com/PATELOM925/Remote-Codex-Control-Public" label="View Remote Codex Control source on GitHub" />
         </div>
       </main>
     </Layout>

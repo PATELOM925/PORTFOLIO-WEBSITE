@@ -94,7 +94,7 @@ export function ttcFaqs(): Faq[] {
     },
     {
       question: "Who made TTC Pulse?",
-      answer: "TTC Pulse started as a team project at York University in Winter 2026. Om Patel built the public dashboard, the reliability score fix and the AI chat that answers questions from the data."
+      answer: "Om Patel, Awais Aziz and Muhammad Asad started TTC Pulse at York University. Om wrote the first versions of 33 of the 36 pipeline modules. Awais built the original Streamlit chat. Om later built the public dashboard, the score adjustment and the web Ask feature."
     }
   ];
 }

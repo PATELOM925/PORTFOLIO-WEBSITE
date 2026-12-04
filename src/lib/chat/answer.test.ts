@@ -134,17 +134,41 @@ test("no first token in time counts as a failure and retries", async () => {
   assert.ok(r.anthropic.calls[0].signal.aborted, "the slow attempt is aborted");
 });
 
-test("a hard question goes to Sol, and a Sol failure tries Haiku once, then Luna", async () => {
+test("a hard question goes to Sonnet, and a Sonnet failure tries Sol once, then Luna", async () => {
   const q = "Compare routes 32, 52, 29, 36 and 54 on delay events in 2023. For each route, name the cause with the most events, and explain what the difference means for riders.";
-  const ok = await ask(q, { openai: [says("Sol answer.")] });
-  assert.equal(ok.done.route, "sol");
-  assert.equal(ok.done.model, "sol");
-  assert.match(ok.openai.calls[0].messages.at(-1)!.content, /<chunk id="entity-bus-54">/, "Sol gets the fifth route");
-  const failing = await ask(q, { openai: [fails("retryable", 500), says("Luna answer.")], anthropic: [fails("retryable", 500)] });
+  const ok = await ask(q, { anthropic: [says("Sonnet answer.")] });
+  assert.equal(ok.done.route, "sonnet");
+  assert.equal(ok.done.model, "sonnet");
+  assert.match(ok.anthropic.calls[0].messages.at(-1)!.content, /<chunk id="entity-bus-54">/, "Sonnet gets the fifth route");
+  const failing = await ask(q, { anthropic: [fails("retryable", 500)], openai: [fails("retryable", 500), says("Luna answer.")] });
   assert.equal(failing.anthropic.calls.length, 1);
+  assert.equal(failing.openai.calls.length, 2);
   assert.equal(failing.done.model, "luna");
   const noEscalation = await ask(q, { anthropic: [says("Haiku answer.")], deps: { escalationAllowed: async () => false } });
   assert.equal(noEscalation.done.route, "haiku");
+});
+
+test("odd visitor hashes start on Luna and fall back to Haiku", async () => {
+  const lunaPrimary = await ask("Compare routes 32 and 52.", { openai: [says("Luna answer.")], input: { visitor: "v1" } });
+  assert.equal(lunaPrimary.done.route, "luna");
+  assert.equal(lunaPrimary.done.model, "luna");
+  assert.equal(lunaPrimary.anthropic.calls.length, 0);
+  const fallback = await ask("Compare routes 32 and 52.", { openai: [fails("config", 401)], anthropic: [says("Haiku fallback.")], input: { visitor: "v1" } });
+  assert.equal(fallback.done.model, "haiku");
+  assert.equal(fallback.done.fallback, true);
+});
+
+test("when both Haiku and Luna fail and NVIDIA key is set, Nemotron answers as Tier-3 fallback", async () => {
+  const nvidia = provider([says("Nemotron fallback.")]);
+  const r = await ask("Compare routes 32 and 52.", {
+    anthropic: [fails("retryable", 500)],
+    openai: [fails("retryable", 503)],
+    deps: { keys: { anthropic: "a", openai: "o", nvidia: "n" }, streams: { anthropic: provider([fails("retryable", 500)]).stream, openai: provider([fails("retryable", 503)]).stream, nvidia: nvidia.stream } }
+  });
+  assert.equal(r.done.model, "nemotron");
+  assert.equal(r.done.fallback, true);
+  assert.equal(nvidia.calls.length, 1);
+  assert.equal(r.answer, "Nemotron fallback.");
 });
 
 test("random letters get the index answer and no model call", async () => {

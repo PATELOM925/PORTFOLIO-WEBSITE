@@ -5,6 +5,7 @@ date: "2026-04-30"
 preview: "1.1 million TTC delay events, ranked by route and station, served as a static dashboard with a live TTC view."
 tags: ["Data Engineering", "Streamlit", "DuckDB", "Parquet", "GTFS-RT"]
 status: "published"
+thumbnail: "/assets/og/ttc-pulse.jpg"
 github: "https://github.com/PATELOM925/TTC-PULSE"
 demoUrl: "/demos/ttc-pulse"
 featured: true
@@ -17,8 +18,12 @@ highlight: "1M+ delay events"
 pipeline: ["TTC delay data + GTFS + live alerts", "Normalize & join", "DuckDB / Parquet marts", "Route & station quality checks", "Static dashboard on this site"]
 ---
 ## Highlights
-- Co-developed a Python ingestion and normalization pipeline joining TTC delay data with static GTFS and live service alerts.
-- Processed over 1 million delay events into DuckDB and Parquet data marts, with checks for unmatched route and station mappings and reproducible Streamlit views.
+- Developed a medallion pipeline in Python, DuckDB and Parquet joining TTC delay logs, static GTFS and live GTFS-Realtime alerts.
+- Modelled a star schema with fact, dimension and bridge tables, and built 8 gold marts in SQL.
+- Tracked data lineage with a source registry and SHA-256 checksums. Matched route and station names in confidence tiers.
+- The normalized fact table contains 1,111,831 delay events. The gold core mart contains 1,086,378 rows, about 1.09 million.
+
+TTC Pulse began as a York University team project with Awais Aziz and Muhammad Asad. I wrote the first versions of 33 of the 36 pipeline modules. Awais built the original Streamlit chat. I later built the public dashboard, the score adjustment and the web Ask feature.
 
 ## Data workflow
 

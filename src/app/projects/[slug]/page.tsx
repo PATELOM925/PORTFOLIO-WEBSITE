@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Layout } from "@/components/Layout";
+import { SourceLink } from "@/components/ProjectLinkIcons";
 import { PipelineDiagram } from "@/components/PipelineDiagram";
 import { RichContent } from "@/components/RichContent";
 import { TagBadge } from "@/components/TagBadge";
@@ -45,9 +46,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         </div>
         <div className="project-links detail-links">
           {frontmatter.github ? (
-            <a href={`/go/project/${frontmatter.slug}/github`} target="_blank" rel="noreferrer">
-              GitHub
-            </a>
+            <SourceLink href={`/go/project/${frontmatter.slug}/github`} label={`View ${frontmatter.title} source on GitHub`} />
           ) : null}
           {frontmatter.demoUrl ? (
             <a href={`/go/project/${frontmatter.slug}/demo`} target="_blank" rel="noreferrer">

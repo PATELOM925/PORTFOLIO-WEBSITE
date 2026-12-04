@@ -54,6 +54,7 @@ export interface SkillGroup {
 }
 
 export interface ResearchEntry {
+  description: string;
   slug: string;
   title: string;
   role: string;
@@ -66,10 +67,12 @@ export interface ResearchEntry {
 }
 
 export interface ExperienceEntry {
+  description: string;
   title: string;
   organization: string;
   period: string;
   bullets: string[];
+  researchSlug?: string;
 }
 
 export interface CredentialEntry {

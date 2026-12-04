@@ -6,6 +6,7 @@
   --ttc-raise: #121c4e;
   --ttc-series: #6f80ff;
   display: grid;
+  align-items: start;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: 16px;
   margin-top: 18px;
@@ -48,6 +49,7 @@
 .links {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px 16px;
   margin: 0;
 }
@@ -135,3 +137,21 @@
 .faq details p {
   margin: 8px 0 0;
 }
+
+.disclosure { padding: 0; min-width: 0; }
+.disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .85rem 1rem;
+  border-radius: inherit;
+  cursor: pointer;
+  font-size: .95rem;
+  font-weight: 800;
+}
+.disclosure > summary::-webkit-details-marker { display: none; }
+.disclosure > summary svg { flex: none; color: var(--ttc-muted); }
+.disclosure[open] > summary svg { transform: rotate(180deg); }
+.disclosure > summary:hover { color: var(--gold-soft); }
+.body { border-top: 1px solid var(--ttc-line); padding: 1rem; }

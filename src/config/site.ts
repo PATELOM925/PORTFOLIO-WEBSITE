@@ -10,14 +10,14 @@ import {
 export const siteConfig = {
   name: "Om M. Patel",
   shortName: "Om Patel",
-  title: "Om M. Patel | AI Engineer: LLM Systems, ML and Data",
-  description: "AI Engineer who builds LLM systems, machine learning models and the data pipelines under them, from raw data to production. Vector AI Scholar with about 2 years across AI, data science, data engineering and research roles.",
+  title: "Om Patel | AI and Data Projects",
+  description: "Vector AI Scholarship recipient and York University MSc graduate. I build AI tools, data pipelines and software. Explore my work and contributions.",
   role: "AI Engineer",
   focus: "LLM Systems • Machine Learning & Data Science • Data Engineering",
   location: "Toronto, Ontario, Canada",
   email: "iampatelom@gmail.com",
   phone: "+1 437-212-3702",
-  resumePath: "/assets/Om_Resume.pdf?v=2026-10-07",
+  resumePath: "/assets/Om_Resume.pdf?v=2026-11-19",
   profileImage: "/assets/profile-photo.jpg",
   logoPath: "/assets/om-monogram.svg",
   formspreeId: (((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env) || {})["NEXT_PUBLIC_FORMSPREE_ID"] || "xnnjbpve",
@@ -48,7 +48,7 @@ export const socialLinks = [
   { label: "Email", href: "mailto:iampatelom@gmail.com" }
 ];
 
-export const skills: SkillGroup[] = [
+export const skills = [
   { category: "Languages", items: "TypeScript, Python, Java, SQL, JavaScript, Kotlin, HTML/CSS" },
   {
     category: "ML/NLP & LLM",
@@ -70,7 +70,7 @@ export const skills: SkillGroup[] = [
     category: "Product, Deployment & Tooling",
     items: "Docker, CI/CD, GitHub, Jira, Vercel, GCP, Playwright, Sentry, Cloudflare, Postman, Azure, Render, Streamlit, Tableau, Power BI"
   }
-];
+] as const satisfies readonly SkillGroup[];
 
 export const education: EducationEntry[] = [
   {
@@ -90,31 +90,37 @@ export const education: EducationEntry[] = [
   }
 ];
 
+const gujaratiSentimentResearch: ResearchEntry = {
+  slug: "low-resource-gujarati-sentiment",
+  description: "Measured how translation changes Gujarati sentiment labels and evaluated models on native Gujarati text.",
+  title: "Sentiment Detection and Cross-Lingual Preservation",
+  role: "Research Assistant under Prof. Uyen T. Nguyen (York University) · Manuscript in preparation",
+  period: "Mar 2026 - Aug 2026",
+  bullets: [
+    "Built a Gujarati sentiment-analysis pipeline across translated SST-2 and native GSAC data to evaluate polarity preservation.",
+    "Raised weighted F1 from a 0.70 TF-IDF + SVM baseline to 0.804 with MuRIL and a 2,908-entry sentiment lexicon. The held-out native test set had 250 rows and stayed separate from training data.",
+    "Traced model failures to negation, mistranslation and polarity shifts. Documented the limitations and next experiments for a manuscript in preparation."
+  ]
+};
+
 export const researchEntries: ResearchEntry[] = [
-  {
-    slug: "low-resource-gujarati-sentiment",
-    title: "Sentiment Detection and Cross-Lingual Preservation",
-    role: "Research Assistant under Prof. Uyen T. Nguyen (York University) · Manuscript in preparation",
-    period: "Mar 2026 - Aug 2026",
-    bullets: [
-      "Built a Gujarati sentiment-analysis pipeline across translated SST-2 and native GSAC data to evaluate polarity preservation.",
-      "Achieved weighted F1 of 0.804 with a MuRIL-based model and a 2,908-entry sentiment lexicon on a held-out GSAC test split.",
-      "Kept adaptation and test data disjoint and analyzed polarity shifts, negation errors, mistranslations, and social-text noise for the manuscript."
-    ]
-  },
+  gujaratiSentimentResearch,
   {
     slug: "llms-for-optimization",
+    description: "Fine-tuned Llama for job-shop scheduling and measured how graph prompts and data cleaning affect training.",
     title: "LLMs for Job-Shop Scheduling",
     role: "Course Research under Prof. Aijun An (York University)",
     period: "Sep 2025 - Dec 2025",
     bullets: [
       "Fine-tuned Llama 3.1 8B with 4-bit QLoRA (Unsloth) on an NVIDIA RTX A6000, in a graph-augmented pipeline that converts each instance into a disjunctive graph (PyTorch Geometric) serialized into the prompt.",
-      "Pre-processed the noisy STARJOB dataset (~130k to 9,525 usable instances), cutting fine-tuning runtime from 70h to 11.5h."
+      "Pre-processed the noisy STARJOB dataset (~130k to 9,525 usable instances), cutting fine-tuning runtime from 70h to 11.5h.",
+      "Built a benchmark-to-graph prompt converter and traced generation failures to prompts exceeding the 4,096-token context window."
     ],
     codeUrl: "https://github.com/PATELOM925/LLMs-for-Optimization-Problems"
   },
   {
     slug: "sleep-stage-classification",
+    description: "Reviewed more than 90 sleep staging studies and organized their signals, models and evaluation methods.",
     title: "ADCIS 2024 (Springer): Automated Sleep Stage Classification Using Machine Intelligence Techniques",
     role: "Co-author",
     period: "Sep 2024 - Jul 2025",
@@ -130,34 +136,46 @@ export const researchEntries: ResearchEntry[] = [
 export const industryExperience: ExperienceEntry[] = [
   {
     title: "Applied AI Engineer",
-    organization: "BarLens, Toronto",
-    period: "Jun 2026 - Aug 2026",
+    organization: "Barlens, Toronto",
+    description: "Built AI-assisted inventory workflows used at 20+ hospitality locations. Co-op: Jun - Aug 2026. Continued project development: Sep - Nov 2026.",
+    period: "Jun 2026 - Nov 2026",
     bullets: [
-      "Integrated vision APIs (with routing layer) with Next.js for extracting data to reduce manual work by 64%.",
-      "Built an eval layer to measure extraction quality and invoke HITL validation and POS reconciliation on the user dashboard.",
-      "Designed Supabase PostgreSQL-backed data storage, with location-based access and private media retention for stock audit.",
-      "Automated email ingestion pipeline to normalize POS sales reports (EML, CSV, PDF), avoiding paid access to POS APIs.",
-      "Shipped via AI coding agents: Playwright e2e tests, CI checks and Sentry monitoring in production to support reliable releases."
+      "Co-op: Jun - Aug 2026. Continued project development: Sep - Nov 2026.",
+      "Built an end-to-end inventory application actively used at 20+ hospitality locations. It connects stock capture, sales imports and variance reporting so staff can record inventory and owners can investigate discrepancies.",
+      "Integrated vision APIs into Next.js to detect and suggest object labels, reducing manual work by 64%. Automated LangSmith evaluation pipelines and human review to audit extraction quality and reconcile POS records.",
+      "Built an email ingestion pipeline to normalize POS reports in EML, CSV and PDF formats for inventory reconciliation and owner reporting.",
+      "Built staff capture and owner review workflows with Supabase PostgreSQL, location-scoped records and private media. Provided a manual path when automated capture failed.",
+      "Diagnosed and fixed a 15-minute production outage caused by a database hang. Spread scheduled jobs and bounded heavy reads."
     ]
   },
   {
+    title: "Research Assistant",
+    organization: "York University, Toronto",
+    description: "Built a Gujarati sentiment analysis pipeline and measured how translation changes sentiment labels.",
+    period: gujaratiSentimentResearch.period,
+    bullets: gujaratiSentimentResearch.bullets,
+    researchSlug: gujaratiSentimentResearch.slug
+  },
+  {
     title: "Data Engineer",
-    organization: "Uarra (formerly Sharperly), Nigeria (Remote)",
-    period: "Dec 2024 - Aug 2025",
+    organization: "Sharperly (now Uarra), Nigeria (Remote) | Full-time",
+    description: "Built data pipelines and usage dashboards, improved route-request performance and supported the deployed product.",
+    period: "Aug 2024 - Aug 2025",
     bullets: [
-      "Built Python ETL pipelines to parse API logs into a PostgreSQL analytics database, serving dashboard endpoints in under 1.5 s.",
-      "Refactored a Flask monolith into Dockerized microservices with Redis caching, cutting route latency by 30-40% (1 s to 600 ms).",
+      "Gave the product team usage and route analytics through Python ETL pipelines that turned raw API logs into a PostgreSQL analytics database behind dashboards.",
+      "Made route requests 40% faster, from about 1 s to 600 ms, by splitting a monolithic Flask service into Dockerized components. Simulated load tests achieved over 94% success at 10k concurrent users.",
       "Coordinated with backend and ML teams to monitor API behavior and support iterative post-deployment improvements."
     ]
   },
   {
-    title: "Data Engineering Intern",
-    organization: "Uarra (formerly Sharperly), Nigeria (Remote)",
+    title: "Data Science Intern",
+    organization: "Sharperly (now Uarra), Nigeria (Remote) | Internship",
+    description: "Built a local geocoding service, prepared address datasets and developed payment workflows.",
     period: "Mar 2024 - Jul 2024",
     bullets: [
-      "Developed geocoding APIs with Flask and GeoPandas to reduce dependency on the Google Maps API, saving about 350 USD monthly.",
+      "Reduced dependence on paid mapping APIs with a local Python and Flask geocoding service that resolves full and short Plus Codes.",
       "Scraped and pre-processed 20k+ addresses to create training datasets, producing versioned datasets for ML training.",
-      "Built MongoDB-backed credit and Paystack payment flows with rate limiting and CSRF protection. Shipped with Docker on Render."
+      "Built credit and Paystack payment flows for users to fund and spend account balances. Added rate limiting and CSRF protection, then deployed with Docker on AWS."
     ]
   }
 ];

@@ -1,0 +1,93 @@
+% Portfolio resume source. See README.md for provenance and build steps.
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.48in,top=0.36in,bottom=0.36in]{geometry}
+\usepackage[type1,default,semibold]{sourcesanspro}
+\XeTeXinterchartokenstate=1
+\newXeTeXintercharclass\fclass
+\newXeTeXintercharclass\ilclass
+\XeTeXcharclass`\f=\fclass
+\XeTeXcharclass`\i=\ilclass
+\XeTeXcharclass`\l=\ilclass
+\XeTeXinterchartoks\fclass\ilclass={\kern0pt }
+\XeTeXinterchartoks\fclass\fclass={\kern0pt }
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem,tabularx,titlesec,ragged2e}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\RaggedRight
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\AtBeginDocument{\fontsize{9.3}{10.7}\selectfont}
+\titleformat{\section}{\fontsize{11.4}{12.4}\selectfont\bfseries}{}{0pt}{}[\vspace{-0.22em}\titlerule]
+\titlespacing*{\section}{0pt}{0.55em}{0.30em}
+\setlist[itemize]{leftmargin=1.05em,topsep=0.10em,itemsep=0.08em,parsep=0pt,partopsep=0pt}
+\newcommand{\entry}[2]{\vspace{0.25em}\begin{tabularx}{\textwidth}{@{}Xr@{}}\textbf{#1}&\textbf{#2}\end{tabularx}}
+\begin{document}
+\begin{center}
+{\fontsize{20}{22}\selectfont\bfseries OM M. PATEL}\\[0.15em]
++1 437-212-3702 | Toronto, Ontario | \href{mailto:iampatelom@gmail.com}{iampatelom@gmail.com}\\
+\href{https://github.com/PATELOM925}{github.com/PATELOM925} | \href{https://linkedin.com/in/om-m-patel}{linkedin.com/in/om-m-patel} | \href{https://kaggle.com/iamommpatel}{kaggle.com/iamommpatel}
+\end{center}
+
+AI Engineer building production AI integrations, data pipelines, and backend systems to help teams make better operational decisions efficiently. Vector AI Scholar with about 2 years across AI, data and research roles.\par
+\section{SKILLS}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{1.22in}X@{}}
+Languages & TypeScript, Python, Java, SQL\\
+ML/NLP/LLM & PyTorch, LangChain, NumPy, QLora, OpenAI SDK, Google ADK, Pandas, Scikit-learn.\\
+Backend \& Data & React, FastAPI, Flask, Next.js, Airflow, PostgreSQL, Supabase, Neo4j, Redis\\
+Tools & Docker, CI/CD, GitHub, Jira, Vercel, GCP, Playwright, Sentry, Cloudflare, Postman
+\end{tabularx}
+\section{EXPERIENCE}
+\entry{Applied AI Engineer}{Jun 2026 - Nov 2026}
+\textit{Barlens, Toronto}\par
+Co-op: Jun - Aug 2026. Continued project development: Sep - Nov 2026.\par
+\begin{itemize}
+\item Built an end-to-end inventory application actively used at 20+ hospitality locations. It connects stock capture, sales imports and variance reporting so staff can record inventory and owners can investigate discrepancies.
+\item Turned bottle images into reviewable inventory suggestions, keeping staff confirmation and explicit reconciliation rules in control of stock records.
+\item Automated the intake and normalization of POS reports into consistent sales records for inventory reconciliation and owner reporting.
+\item Built staff capture and owner review workflows with location-scoped records and a manual path when automated capture could not produce usable results.
+\end{itemize}
+\entry{Research Assistant}{Mar 2026 - Aug 2026}
+\textit{York University | Prof. Uyen T. Nguyen | Manuscript in preparation}\par
+\begin{itemize}
+\item Built a Gujarati sentiment-analysis pipeline across translated SST-2 and native GSAC data to evaluate polarity preservation.
+\item Achieved weighted F1 of 0.804 with a MuRIL-based model and a 2,908-entry sentiment lexicon on a held-out GSAC test split.
+\end{itemize}
+\entry{Data Engineer}{Aug 2024 - Aug 2025}
+\textit{Sharperly (now Uarra), Nigeria (Remote) | Full-time}\par
+\begin{itemize}
+\item Built Python ETL pipelines to parse API logs into a PostgreSQL analytics database, serving dashboard endpoints in under 1.5 s.
+\item Refactored a Flask monolith into Dockerized microservices with Redis caching, cutting route latency by 30-40\% (1 s to 600 ms).
+\item Coordinated with backend and ML teams to monitor API behavior and support iterative post-deployment improvements.
+\end{itemize}
+\entry{Data Science Intern}{Mar 2024 - Jul 2024}
+\textit{Sharperly (now Uarra), Nigeria (Remote) | Internship}\par
+\begin{itemize}
+\item Developed geocoding APIs with Flask and GeoPandas to reduce dependency on GMaps API saving about 350 USD monthly.
+\item Scraped and pre-processed 20k+ addresses to create training datasets, producing versioned datasets for ML training.
+\item Built MongoDB-backed credit and Paystack payment flows with rate limiting and CSRF protection. Shipped with Docker on AWS.
+\end{itemize}
+\section{PROJECTS}
+\entry{Synapse AI : Teacher Orchestrated Student Learning Platform}{May 2026}
+\begin{itemize}
+\item Won the AgentShyft Hackathon with a multi-agent tutoring platform: agents call course-material tools through an MCP server and stream answers over SSE. Built the teacher side in FastAPI and Supabase.
+\end{itemize}
+\entry{Remote Codex Control : Remote HITL for Coding Agents}{Feb 2026 - May 2026}
+\begin{itemize}
+\item Built a human-approval layer for autonomous coding agents: an operator approves, steers or denies each tool action from a private Telegram chat while execution stays on the local machine.
+\item Directed AI coding agents to produce 17k+ lines of TypeScript with SQLite state, a chat allowlist, stale-approval protection and a documented threat model.
+\end{itemize}
+\entry{LLMs for Job-Shop Scheduling : Course Research, Prof. Aijun An}{Sep 2025 - Dec 2025}
+\begin{itemize}
+\item Fine-tuned Llama 3.1 8B with 4-bit QLoRA (Unsloth) on an NVIDIA RTX A6000, in a graph-augmented pipeline that converts each instance into a disjunctive graph (PyTorch Geometric) serialized into the prompt.
+\item Pre-processed the noisy STARJOB dataset (\textasciitilde{}130k to 9,525 usable instances), cutting fine-tuning runtime from 70h to 11.5h.
+\end{itemize}
+\section{EDUCATION \& AWARDS}
+\entry{Master of Science in Computer Science, Specialization in Artificial Intelligence (GPA: 3.77/4)}{Sep 2025 - Aug 2026}
+\textit{York University, Toronto, Canada}\par
+Vector Scholarship in AI, Vector Institute (\$17,500 merit award) | Supervisor: Dr. Aijun An.\par
+\entry{Bachelor of Technology in Computer Engineering (GPA: 3.47/4)}{Nov 2021 - May 2025}
+\textit{Pandit Deendayal Energy University, Gandhinagar, India}\par
+Publication: co-author, “Automated Sleep Stage Classification using Machine Intelligence Techniques”, Springer (ADCIS 2024)\par
+\end{document}

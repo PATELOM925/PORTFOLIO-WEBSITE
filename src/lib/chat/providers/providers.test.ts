@@ -56,11 +56,11 @@ async function collect(gen: AsyncGenerator<ProviderEvent>) {
   return out;
 }
 
-test("the Anthropic body has one cache breakpoint, effort medium and no sampling fields", () => {
+test("the Anthropic body has one cache breakpoint, effort low on haiku and no sampling fields", () => {
   const body = anthropicBody(request("haiku", fakeFetch(200, "")));
   assert.equal(body.model, MODELS.haiku.id);
   assert.equal(body.max_tokens, MODELS.haiku.maxTokens);
-  assert.deepEqual(body.output_config, { effort: "medium" });
+  assert.deepEqual(body.output_config, { effort: "low" });
   assert.deepEqual(body.system[0].cache_control, { type: "ephemeral" });
   const json = JSON.stringify(body);
   assert.doesNotMatch(json, /temperature|top_p|top_k|budget_tokens/);

@@ -5,24 +5,32 @@ import test from "node:test";
 import { MODELS, MODEL_KEYS, PROBE_BAD_ID, costUsd, isModelKey } from "./models";
 
 const CHAT_DIR = path.join(process.cwd(), "src/lib/chat");
-const BANNED = /opus|sonnet|fable|mythos|gpt-4|gpt-5|o[0-9]/i;
+const BANNED = /opus|fable|mythos|gpt-4|gpt-5|o[0-9]/i;
 
-test("the model keys are exactly haiku, luna and sol", () => {
-  assert.deepEqual(Object.keys(MODELS).sort(), ["haiku", "luna", "sol"]);
-  assert.deepEqual([...MODEL_KEYS].sort(), ["haiku", "luna", "sol"]);
+test("the model keys are haiku, luna, sonnet, sol and nemotron", () => {
+  assert.deepEqual(Object.keys(MODELS).sort(), ["haiku", "luna", "nemotron", "sol", "sonnet"]);
+  assert.deepEqual([...MODEL_KEYS].sort(), ["haiku", "luna", "nemotron", "sol", "sonnet"]);
 });
 
-test("the model ids are the three approved ids at effort medium", () => {
+test("the model ids and efforts match the benchmarked config", () => {
   assert.equal(MODELS.haiku.id, "claude-haiku-5-5");
   assert.equal(MODELS.luna.id, "gpt-6-luna");
-  assert.equal(MODELS.sol.id, "gpt-6.1-sol");
+  assert.equal(MODELS.sonnet.id, "claude-sonnet-5-5");
+  assert.equal(MODELS.sol.id, "gpt-6.2-sol");
+  assert.equal(MODELS.nemotron.id, "nvidia/nemotron-3.5-super-vl-120b-a12b");
   for (const key of MODEL_KEYS) {
     assert.doesNotMatch(MODELS[key].id, BANNED);
-    assert.equal(MODELS[key].effort, "medium");
   }
+  assert.equal(MODELS.haiku.effort, "low");
+  assert.equal(MODELS.luna.effort, "medium");
+  assert.equal(MODELS.sonnet.effort, "high");
+  assert.equal(MODELS.sol.effort, "medium");
+  assert.equal(MODELS.nemotron.effort, "low");
   assert.equal(MODELS.haiku.provider, "anthropic");
   assert.equal(MODELS.luna.provider, "openai");
+  assert.equal(MODELS.sonnet.provider, "anthropic");
   assert.equal(MODELS.sol.provider, "openai");
+  assert.equal(MODELS.nemotron.provider, "nvidia");
 });
 
 test("the probe id is not a model id of any provider family", () => {

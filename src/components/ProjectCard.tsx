@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SourceLink, WorkflowIcon } from "@/components/ProjectLinkIcons";
 import { TagBadge } from "@/components/TagBadge";
 import { ProjectFrontmatter } from "@/types/content";
 
@@ -32,13 +33,11 @@ export function ProjectCard({ project }: ProjectCardProps) {
       </div>
       {project.isPrivateSource ? <p className="meta-note">Source repository is private for this project.</p> : null}
       <div className="project-links">
-        <Link href={`/projects/${project.slug}`} className="project-link-primary">
-          {project.pipeline ? "How it works →" : "Details →"}
+        <Link href={`/projects/${project.slug}`} className="project-link-primary workflow-link">
+          <WorkflowIcon /> {project.pipeline ? "How it works" : "Details"}
         </Link>
         {project.github ? (
-          <a href={`/go/project/${project.slug}/github`} target="_blank" rel="noreferrer">
-            GitHub
-          </a>
+          <SourceLink href={`/go/project/${project.slug}/github`} label={`View ${project.title} source on GitHub`} />
         ) : null}
         {project.demoUrl ? (
           <a href={`/go/project/${project.slug}/demo`} target="_blank" rel="noreferrer">

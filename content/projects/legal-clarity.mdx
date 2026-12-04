@@ -2,25 +2,25 @@
 title: "Legal Clarity"
 slug: "legal-clarity"
 date: "2024-11-30"
-preview: "Fine-tuned multilingual transformer summarization and translation pipeline for legal text, packaged as a Flask service."
+preview: "Legal-term simplification, summarization and English-to-Hindi translation, packaged as a Dockerized Flask application."
 tags: ["NLP", "Transformers", "Flask", "PyTorch"]
 status: "published"
+thumbnail: "/assets/projects/legal-clarity.svg"
 github: "https://github.com/PATELOM925/Legal_Clarity"
 featured: false
 problem: "Legal text is dense, multilingual, and costly to triage manually."
-approach: "I fine-tuned transformer models for summarization and translation, then wrapped the workflow in a reusable Flask service."
+approach: "Our team combined dictionary lookup and fuzzy matching with summarization and English-to-Hindi translation, then packaged the workflow in a Dockerized Flask application."
 result: "The project translated research-style NLP work into a more deployable document simplification workflow."
 category: "NLP & ML Research"
-pipeline: ["Legal document", "Fine-tuned summarizer", "Translation", "Flask inference API"]
+pipeline: ["Legal document", "Dictionary and fuzzy matching", "Summarization", "English-to-Hindi translation", "Dockerized Flask app"]
 ---
 ## Highlights
-- Fine-tuned transformer models (Pegasus, T5, IndicBART) in PyTorch to summarize and translate long-form, multilingual legal text for faster review.
-- Packaged the pipeline into a Flask service for repeatable inference and downstream integration.
+- Made Indian legal text easier to read through dictionary-based legal-term simplification with fuzzy matching, abstractive summarization and English-to-Hindi translation.
+- Compared PEGASUS with legal T5 plus paraphrasing for summarization.
+- Packaged the pipeline as a Dockerized Flask application.
 
-## Summary
-This project focuses on making legal text easier to process through summarization and translation workflows.
+## Workflow
 
-## What stands out
-- Fine-tuned Pegasus, T5, and IndicBART variants.
-- Worked across multilingual legal content.
-- Packaged the workflow behind Flask endpoints for easier integration.
+The pipeline first simplifies legal terms. It then summarizes the document and translates the result into Hindi.
+
+This was a team project. The comparison describes the project work and does not claim sole ownership of every component.

@@ -1,5 +1,6 @@
 "use client";
 
+import { Chevron } from "@/components/Chevron";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ProjectCard } from "@/components/ProjectCard";
@@ -57,10 +58,10 @@ export function FeaturedCarousel({ projects, totalCount }: FeaturedCarouselProps
         </p>
         <div className="carousel-arrows">
           <button type="button" className="carousel-arrow" onClick={() => goTo(index - 1)} disabled={edges.start} aria-label="Previous project">
-            ←
+            <Chevron direction="left" />
           </button>
           <button type="button" className="carousel-arrow" onClick={() => goTo(index + 1)} disabled={edges.end} aria-label="Next project">
-            →
+            <Chevron direction="right" />
           </button>
         </div>
       </div>

@@ -44,7 +44,7 @@ test("history keeps at most 4 alternating messages that end with the assistant",
   assert.equal(out[0].role, "user");
 });
 
-test("history cuts long text and drops itself over 800 tokens", () => {
+test("history cuts long text and drops the oldest pair first over the token cap", () => {
   const long = "x".repeat(2000);
   const cut = trimHistory([
     { role: "user", text: long },
@@ -53,7 +53,7 @@ test("history cuts long text and drops itself over 800 tokens", () => {
   assert.equal(cut.length, 2);
   assert.equal(cut[0].content.length, 500);
   assert.equal(cut[1].content.length, 600);
-  // With the caps, 4 messages estimate to 734 tokens. The 800-token drop is a backstop.
+  // With the caps, 4 messages estimate to 734 tokens (under 800).
   const four = trimHistory([
     { role: "user", text: long },
     { role: "assistant", text: long },
@@ -62,4 +62,18 @@ test("history cuts long text and drops itself over 800 tokens", () => {
   ]);
   assert.equal(four.length, 4);
   assert.ok(four.reduce((sum, m) => sum + estimateTokens(m.content), 0) <= 800);
+  // With a tighter cap, the oldest pair is dropped and the newest pair survives.
+  const trimmed = trimHistory(
+    [
+      { role: "user", text: "old question " + "a".repeat(400) },
+      { role: "assistant", text: "old answer " + "b".repeat(400) },
+      { role: "user", text: "new question" },
+      { role: "assistant", text: "new answer" }
+    ],
+    200
+  );
+  assert.deepEqual(
+    trimmed.map((m) => m.content),
+    ["new question", "new answer"]
+  );
 });
