@@ -89,7 +89,7 @@ export interface EducationEntry {
   degree: string;
   school: string;
   period: string;
-  gpa: string;
+  gpa?: string;
   note?: string;
   relevantCoursework: string;
 }

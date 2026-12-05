@@ -1442,3 +1442,82 @@ button:disabled { opacity: 0.7; cursor: progress; }
   .skill-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .skill-area-panel { border-top: 1px solid var(--line); padding: .6rem 0 .15rem; }
 }
+
+/* Recruiter-first homepage & top-nav Resume CTA */
+.nav-resume-btn {
+  min-height: 2.1rem;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
+.home-summary {
+  margin: 0.2rem 0 0.55rem;
+  max-width: 54ch;
+  color: var(--ink-soft);
+  font-size: 0.96rem;
+  line-height: 1.55;
+}
+
+.proof-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.proof-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.25rem;
+}
+
+.proof-card h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.proof-summary {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.93rem;
+  line-height: 1.55;
+  flex: 1;
+}
+
+.skills-compact {
+  margin: 1.25rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem 1.4rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.skills-compact-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.skills-compact-row dt {
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.skills-compact-row dd {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+  .proof-grid { grid-template-columns: 1fr; }
+  .skills-compact { grid-template-columns: 1fr; }
+}

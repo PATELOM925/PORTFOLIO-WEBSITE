@@ -1,61 +1,51 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BlogCard } from "@/components/BlogCard";
-import { DisclosureSection } from "@/components/DisclosureSection";
-import { SourceLink } from "@/components/ProjectLinkIcons";
-import { SkillsExplorer } from "@/components/SkillsExplorer";
 import { ContactForm } from "@/components/ContactForm";
+import { DisclosureSection } from "@/components/DisclosureSection";
 import { Layout } from "@/components/Layout";
-import { SelectedProjects } from "@/components/SelectedProjects";
-import { RecruiterAssistant } from "@/components/RecruiterAssistant";
+import { SourceLink } from "@/components/ProjectLinkIcons";
 import { Section } from "@/components/Section";
 import { TimelineItem } from "@/components/TimelineItem";
 import {
-  certifications,
   education,
-  extracurriculars,
   industryExperience,
-  researchEntries,
   siteConfig,
   skills,
   socialLinks
 } from "@/config/site";
-import { getAllProjects, getLatestBlogPosts } from "@/lib/content";
 import { jsonLdHtml, personJsonLd } from "@/lib/seo";
 
-const roleLine = "AI Engineer • ML • Data Science";
+const proofProjects = [
+  {
+    title: "TTC Pulse",
+    meta: "Data Engineering · Applied AI · Live",
+    summary:
+      "DuckDB and Parquet pipeline over 1,111,831 Toronto transit delay events (8 gold marts) with small-sample score adjustment, live TTC alerts, and a grounded multi-model Ask chat on Cloudflare Workers.",
+    primary: { label: "Open Live Demo", href: "/demos/ttc-pulse", external: false },
+    secondary: { label: "How it works", href: "/projects/ttc-interactive-dashboard" },
+    github: "/go/project/ttc-interactive-dashboard/github"
+  },
+  {
+    title: "P-Dot",
+    meta: "Applied AI · Live since Oct 2026",
+    summary:
+      "AI assistant with OAuth PKCE, hash-pinned read-only MCP tool schemas, pgvector memory, and four Nemotron model tiers. Authored 538 of 554 commits with 121 test files.",
+    primary: { label: "Try it live", href: "/go/project/pdot/demo", external: true },
+    secondary: { label: "How it works", href: "/projects/pdot" },
+    github: "/go/project/pdot/github"
+  },
+  {
+    title: "BarLens (1Pour)",
+    meta: "Production App · Jun - Nov 2026",
+    summary:
+      "Production hospitality inventory app (Next.js, Supabase PostgreSQL) live at two pilot locations. Authored 171 of 185 merged PRs across 290 migrations, 1,228 unit-test files, and 25 Playwright suites, with Gemini vision and human confirmation.",
+    primary: { label: "Role details", href: "#experience", external: false }
+  }
+];
 
-const skillExamples = {
-  "Languages": { title: "TTC Pulse", href: "/projects/ttc-interactive-dashboard", description: "Processed transit records and built an interactive dashboard to explore delays." },
-  "ML/NLP & LLM": { title: "Gujarati Sentiment Research", href: "#research-low-resource-gujarati-sentiment", description: "Evaluated sentiment models on native Gujarati text and traced errors to mistranslation and negation." },
-  "Agents & Applied AI": { title: "PDot", href: "/projects/pdot", description: "Connected an AI assistant to read-only tools and checked for changes to their schemas." },
-  "Robotics & Computer Vision": { title: "GreenArm", href: "/projects/greenarm-vision-guided-waste-sorting", description: "Mapped camera detections to robot coordinates for waste sorting." },
-  "Data Engineering & Backend": { title: "TTC Pulse Data Pipeline", href: "/projects/ttc-interactive-dashboard", description: "Turned raw transit records into route, station and time summaries." },
-  "Product, Deployment & Tooling": { title: "TTC Pulse Live Dashboard", href: "/demos/ttc-pulse", description: "Published an interactive dashboard for riders, with live alerts and vehicle positions." },
-} satisfies Record<string, { title: string; href: string; description: string }>;
-
-const skillAreas = skills.map(({ category, items }) => ({
-  label: category,
-  tools: items,
-  example: skillExamples[category],
-}));
-
-export default async function HomePage() {
-  const [allProjects, latestPosts] = await Promise.all([
-    getAllProjects(),
-    getLatestBlogPosts(4)
-  ]);
-
-  const selectedSlugs = [
-    "ttc-interactive-dashboard", "pdot", "synapse-ai",
-    "remote-codex-control", "pmml-traffic-anomaly-detection", "legal-clarity"
-  ];
-  const selectedProjects = selectedSlugs.flatMap((slug) =>
-    allProjects.filter((project) => project.frontmatter.slug === slug)
-  );
-
+export default function HomePage() {
   return (
-    <Layout roleLine={roleLine}>
+    <Layout roleLine={siteConfig.heroTagline} showAssistant={false}>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(personJsonLd())} />
       <div className="container">
         <section className="hero home-intro animate-rise" id="about">
@@ -64,24 +54,21 @@ export default async function HomePage() {
             <div className="hero-title-wrap">
               <h1>{siteConfig.name}</h1>
             </div>
-            <p className="home-role">{roleLine}</p>
+            <p className="home-role">{siteConfig.heroTagline}</p>
+            <p className="home-summary">{siteConfig.heroSummary}</p>
             <div className="hero-cta">
-              <a href="/go/resume" aria-label="Download résumé" className="btn btn-primary" target="_blank" rel="noreferrer">
-                Résumé
+              <a href="/go/resume" aria-label="Open Resume PDF" className="btn btn-primary" target="_blank" rel="noreferrer">
+                Resume (PDF)
               </a>
-              <a href="#contact" className="btn btn-secondary">
-                Contact
-              </a>
-              <Link href="#projects" className="btn btn-secondary">
-                Projects
+              <Link href="/demos/ttc-pulse" className="btn btn-secondary">
+                Live Demos
               </Link>
-            </div>
-            <div className="social-row">
-              {socialLinks.map((item) => (
-                <a key={item.href} href={item.href} target="_blank" rel="noreferrer">
-                  {item.label}
-                </a>
-              ))}
+              <a href="https://github.com/PATELOM925" className="btn btn-secondary" target="_blank" rel="noreferrer">
+                GitHub
+              </a>
+              <a href="https://www.linkedin.com/in/om-m-patel" className="btn btn-secondary" target="_blank" rel="noreferrer">
+                LinkedIn
+              </a>
             </div>
           </div>
 
@@ -99,11 +86,42 @@ export default async function HomePage() {
 
         <p className="home-availability">Open to full-time roles in Canada.</p>
 
-        <Section id="projects" title="Selected Projects" action={<Link href="/projects" className="text-link">All projects</Link>}>
-          <SelectedProjects projects={selectedProjects.map((project) => project.frontmatter)} />
+        <Section
+          id="projects"
+          title="Proof Projects"
+          action={<Link href="/projects" className="text-link">All projects</Link>}
+        >
+          <div className="proof-grid">
+            {proofProjects.map((project) => (
+              <article key={project.title} className="card proof-card">
+                <p className="project-meta">{project.meta}</p>
+                <h3>{project.title}</h3>
+                <p className="proof-summary">{project.summary}</p>
+                <div className="showcase-links">
+                  {project.primary.external ? (
+                    <a href={project.primary.href} className="btn btn-primary" target="_blank" rel="noreferrer">
+                      {project.primary.label}
+                    </a>
+                  ) : (
+                    <Link href={project.primary.href} className="btn btn-primary">
+                      {project.primary.label}
+                    </Link>
+                  )}
+                  {project.secondary ? (
+                    <Link href={project.secondary.href} className="text-link">
+                      {project.secondary.label}
+                    </Link>
+                  ) : null}
+                  {project.github ? (
+                    <SourceLink href={project.github} label={`View ${project.title} source on GitHub`} />
+                  ) : null}
+                </div>
+              </article>
+            ))}
+          </div>
         </Section>
 
-        <Section id="experience" title="Industry Experience">
+        <Section id="experience" title="Experience">
           <div className="timeline-grid">
             {industryExperience.map((item) => (
               <TimelineItem
@@ -119,7 +137,7 @@ export default async function HomePage() {
           </div>
         </Section>
 
-        <Section id="education" title="Education">
+        <Section id="education" title="Education & Skills">
           <div className="timeline-grid">
             {education.map((item) => (
               <article key={item.degree} className="timeline-item">
@@ -128,95 +146,41 @@ export default async function HomePage() {
                   <p>{item.school}</p>
                 </div>
                 <p className="timeline-period">{item.period}</p>
-                <p>
-                  <strong>GPA:</strong> {item.gpa}
-                </p>
+                {item.gpa ? (
+                  <p>
+                    <strong>GPA:</strong> {item.gpa}
+                  </p>
+                ) : null}
                 {item.note ? <p>{item.note}</p> : null}
-                <p>
-                  <strong>Relevant coursework:</strong> {item.relevantCoursework}
-                </p>
               </article>
             ))}
           </div>
-        </Section>
-
-        <Section id="research" title="Research & Publications">
-          <div className="timeline-grid">
-            {researchEntries.map((item) => (
-              <TimelineItem
-                key={item.slug}
-                id={`research-${item.slug}`}
-                title={item.title}
-                meta={item.role}
-                period={item.period}
-                description={item.description}
-                bullets={item.bullets}
-              >
-                {item.codeUrl || item.publicationUrl ? (
-                  <div className="project-links">
-                    {item.codeUrl ? (
-                      <SourceLink href={`/go/research/${item.slug}/code`} label={`View ${item.title} source on GitHub`} />
-                    ) : null}
-                    {item.publicationUrl ? (
-                      <a href={`/go/research/${item.slug}/publication`} target="_blank" rel="noreferrer">
-                        Publication
-                      </a>
-                    ) : null}
-                  </div>
-                ) : null}
-              </TimelineItem>
+          <dl className="skills-compact">
+            {skills.map((group) => (
+              <div key={group.category} className="skills-compact-row">
+                <dt>{group.category}</dt>
+                <dd>{group.items}</dd>
+              </div>
             ))}
-          </div>
+          </dl>
         </Section>
 
-        <Section id="skills" title="Skills">
-          <SkillsExplorer areas={skillAreas} />
-        </Section>
-
-        <Section id="blog" title="Blog">
-          <div className="card-grid">
-            {latestPosts.map((post) => (
-              <BlogCard key={post.frontmatter.slug} post={post.frontmatter} />
-            ))}
-          </div>
-          <div className="inline-actions">
-            <Link href="/blog" className="text-link">
-              Read more insights
-            </Link>
-          </div>
-        </Section>
-
-        <Section id="fit-check" title="Role Fit Check">
-          <RecruiterAssistant />
-        </Section>
-
-        <DisclosureSection id="certifications" title="Certifications" hint={`${certifications.length} credentials`}>
-          <ul className="disclosure-list">
-            {certifications.map((item) => (
-              <li key={item.label}>
-                <a href={item.url} target="_blank" rel="noreferrer" className="text-link">{item.label}</a>
-              </li>
-            ))}
-          </ul>
-        </DisclosureSection>
-
-        <DisclosureSection id="extracurricular" title="Extracurriculars" hint="Hackathons, mentoring and volunteering">
-          <ul className="disclosure-list">
-            {extracurriculars.map((item) => (
-              <li key={item.label}>
-                <span>{item.label}</span>
-                {item.period ? <small>{item.period}</small> : null}
-              </li>
-            ))}
-          </ul>
-        </DisclosureSection>
-
-        <DisclosureSection id="contact" title="Contact" hint="Email, phone or message">
+        <DisclosureSection id="contact" title="Contact" hint="Email, phone, or message">
           <p className="contact-details">
             <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
             <span aria-hidden="true"> • </span>
             <a href={`tel:${siteConfig.phone.replace(/\s/g, "")}`}>{siteConfig.phone}</a>
           </p>
+          <div className="social-row">
+            {socialLinks.map((item) => (
+              <a key={item.href} href={item.href} target="_blank" rel="noreferrer">
+                {item.label}
+              </a>
+            ))}
+            <Link href="/projects">All projects</Link>
+            <Link href="/blog">Writing &amp; Blog</Link>
+            <Link href="/demos/ttc-pulse">TTC Pulse Demo</Link>
+          </div>
           <ContactForm formspreeId={siteConfig.formspreeId} />
         </DisclosureSection>
       </div>

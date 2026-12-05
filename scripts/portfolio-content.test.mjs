@@ -9,31 +9,40 @@ async function fetchText(path, options) {
   return { response, text: await response.text() };
 }
 
-test("homepage presents the current Canada job-search profile", async () => {
+test("homepage presents the streamlined recruiter-first Canada profile", async () => {
   const { response, text } = await fetchText("/");
 
   assert.equal(response.status, 200);
-  assert.match(text, /Applied AI Engineer/);
+  assert.match(text, /Applied AI/);
   assert.match(text, /Aug 2026/);
   assert.match(text, /\+1 437-212-3702/);
-  assert.match(text, /Barlens/);
-  assert.match(text, /Sentiment Detection and Cross-Lingual Preservation/);
-  assert.match(text, /Winner, AgentShyft Hackathon/);
+  assert.match(text, /BarLens \(1Pour\)/);
+  assert.match(text, /Resume \(PDF\)/);
+  assert.match(text, /Open to full-time roles in Canada/);
+  // Prominent Resume (PDF) button appears in both top nav and hero.
+  assert.ok((text.match(/Resume \(PDF\)/g) || []).length >= 2, "Resume (PDF) appears in nav and hero");
+  // Role Fit Check and floating assistant are removed from the homepage.
+  assert.doesNotMatch(text, /id="fit-check"|assistant-fab|assistant-select|Role Fit Check/);
+  // Flagged / unverified claims are absent from the homepage.
+  assert.doesNotMatch(text, /3\.77\/4|64%|LangSmith|10k concurrent users|20\+ hospitality|Airflow|Winner, AgentShyft|Kaggle ML Olympiad/);
 });
 
-test("selected work shows the six requested projects in order", async () => {
+test("proof projects show TTC Pulse, P-Dot, and BarLens in crisp cards", async () => {
   const { response, text } = await fetchText("/");
   assert.equal(response.status, 200);
   const start = text.indexOf('<section id="projects"');
   const selected = text.slice(start, text.indexOf("</section>", start));
-  const titles = ["TTC Pulse", "PDot", "Synapse AI", "Remote Codex Control", "Toronto Traffic Anomaly Detection", "Legal Clarity"];
+  assert.equal((selected.match(/class="card proof-card"/g) || []).length, 3);
+  const titles = ["TTC Pulse", "P-Dot", "BarLens (1Pour)"];
   let previous = -1;
   for (const title of titles) {
     const position = selected.indexOf(title);
-    assert.ok(position > previous, `${title} appears in the requested order`);
+    assert.ok(position > previous, `${title} appears in order`);
     previous = position;
   }
-  assert.doesNotMatch(selected, /1Pour|Bar[Ll]ens|LLMs for Job-Shop Scheduling/);
+  assert.match(selected, /\/demos\/ttc-pulse/);
+  assert.match(selected, /\/go\/project\/pdot\/demo/);
+  assert.match(selected, /All projects/);
 });
 
 test("project catalog removes PixelVault and uses the exact Synapse AI name", async () => {
@@ -71,27 +80,24 @@ test("Remote Codex Control approval replay is prerendered and the project links 
   assert.equal(new URL(redirect.headers.get("location"), baseUrl).hostname, "rcc.iampatelom.com");
 });
 
-test("Barlens is shown as experience only, with the resume bullets", async () => {
+test("experience matches the verified master fact sheet", async () => {
   const homepage = await fetchText("/");
   const projects = await fetchText("/projects");
 
   assert.equal(homepage.response.status, 200);
-  assert.match(homepage.text, /Barlens, Toronto/);
+  assert.match(homepage.text, /BarLens \(1Pour\), Toronto/);
   assert.match(homepage.text, /Jun 2026 - Nov 2026/);
-  assert.match(homepage.text, /Co-op: Jun - Aug 2026. Continued project development: Sep - Nov 2026/);
-  assert.match(homepage.text, /64%/);
-  assert.match(homepage.text, /LangSmith/);
-  assert.match(homepage.text, /10k concurrent users/);
-  assert.match(homepage.text, /human review to audit extraction quality/);
-  assert.match(homepage.text, /manual path when automated capture/);
-  assert.match(homepage.text, /Sharperly \(now Uarra\), Nigeria \(Remote\) \| Full-time/);
+  assert.match(homepage.text, /Co-op Jun - Aug 2026; contract Sep - Nov 2026/);
+  assert.match(homepage.text, /two pilot locations/);
+  assert.match(homepage.text, /171 of 185 merged/);
+  assert.match(homepage.text, /1,228 unit-test files/);
+  assert.match(homepage.text, /35-minute production database hang/);
+  assert.match(homepage.text, /Zaza Technology \(Sharperly, now Uarra\)/);
   assert.match(homepage.text, /Aug 2024 - Aug 2025/);
-  assert.match(homepage.text, /Data Science Intern/);
+  assert.match(homepage.text, /1,000 concurrent users/);
+  assert.match(homepage.text, /Data Science and ML Intern/);
   assert.match(homepage.text, /Mar 2024 - Jul 2024/);
-  assert.doesNotMatch(homepage.text, /Dec 2024 - Aug 2025|Data Engineering Intern/);
-  assert.match(homepage.text, /usage and route analytics/);
-  assert.match(homepage.text, /actively used at 20\+ hospitality locations/);
-  assert.doesNotMatch(homepage.text, /throughput by around 23%/);
+  assert.doesNotMatch(homepage.text, /Dec 2024 - Aug 2025|64%|LangSmith|10k concurrent users|20\+ hospitality|on AWS/);
   assert.doesNotMatch(projects.text, /1Pour|Bar[Ll]ens/);
   assert.doesNotMatch(homepage.text, /\/go\/project\/barlens/);
 
@@ -100,51 +106,16 @@ test("Barlens is shown as experience only, with the resume bullets", async () =>
   assert.match(redirect.headers.get("location"), /#experience$/);
 });
 
-test("homepage shows the current MSc GPA and full-time availability", async () => {
-  const { response, text } = await fetchText("/");
-  assert.equal(response.status, 200);
-  assert.match(text, /3\.77\/4/);
-  assert.doesNotMatch(text, /3\.63\/4/);
-  assert.match(text, /Open to full-time roles/);
-});
-
-test("homepage sections follow the recruiter-first order", async () => {
+test("homepage sections follow the compact recruiter-first order", async () => {
   const { text } = await fetchText("/");
-  const order = ["projects", "experience", "education", "research", "skills", "blog", "fit-check", "contact"].map((id) =>
+  const order = ["projects", "experience", "education", "contact"].map((id) =>
     text.indexOf(`<section id="${id}"`)
   );
   order.forEach((position, i) => assert.ok(position > 0, `section ${i} renders`));
   for (let i = 1; i < order.length; i++) assert.ok(order[i] > order[i - 1], "sections are in order");
-});
-
-test("selected projects show one visual card at a time with direct demo links", async () => {
-  const { text } = await fetchText("/");
-  const start = text.indexOf('<section id="projects"');
-  const section = text.slice(start, text.indexOf("</section>", start));
-  assert.equal((section.match(/class="card project-spotlight"/g) || []).length, 6);
-  assert.match(section, /Previous project/);
-  assert.match(section, /Next project/);
-  assert.match(section, /Show PDot/);
-  assert.match(section, /rcc-demo.png/);
-  assert.match(section, /Simulated demo/);
-  assert.match(section, /All projects/);
-});
-
-test("floating Role Fit Check button links straight to the section", async () => {
-  const { text } = await fetchText("/");
-  assert.match(text, /class="assistant-fab"[^>]*href="\/#fit-check"|href="\/#fit-check"[^>]*class="assistant-fab"/);
-  assert.match(text, /Role Fit Check/);
-  assert.doesNotMatch(text, /Recruiter Bot|Recruiter Fit Assistant/);
-});
-
-test("recruiter assistant offers full-time roles plus a custom role", async () => {
-  const { text } = await fetchText("/");
-  const start = text.indexOf("assistant-select");
-  const end = text.indexOf("</select>", start);
-  const select = text.slice(start, end);
-  assert.ok(start >= 0 && end > start, "role select is rendered");
-  assert.doesNotMatch(select, /Intern/);
-  assert.match(select, /Custom role/);
+  assert.doesNotMatch(text, /<section id="fit-check"/);
+  assert.doesNotMatch(text, /<section id="certifications"/);
+  assert.doesNotMatch(text, /<section id="extracurricular"/);
 });
 
 test("projects page has category filters and interactive how-it-works", async () => {
@@ -264,11 +235,11 @@ test("TTC Pulse Ask tab and chat route reject bad input and answer off-topic tex
 
 });
 
-test("resume route serves the current PDF asset", async () => {
+test("resume route serves the verified 2-page PDF asset", async () => {
   const redirect = await fetch(`${baseUrl}/go/resume`, { redirect: "manual" });
   assert.equal(redirect.status, 302);
   assert.equal(new URL(redirect.headers.get("location")).pathname, "/assets/Om_Resume.pdf");
-  assert.equal(new URL(redirect.headers.get("location")).search, "?v=2026-11-19");
+  assert.equal(new URL(redirect.headers.get("location")).search, "?v=2026-12-05");
 
   const resume = await fetch(`${baseUrl}/assets/Om_Resume.pdf`);
   assert.equal(resume.status, 200);
@@ -276,7 +247,7 @@ test("resume route serves the current PDF asset", async () => {
   assert.ok((await resume.arrayBuffer()).byteLength > 20_000, "resume PDF is not an empty placeholder");
 });
 
-test("downloadable resume contains the current Canadian facts", () => {
+test("downloadable resume contains the verified master facts", () => {
   const extracted = spawnSync("pdftotext", ["public/assets/Om_Resume.pdf", "-"], {
     cwd: new URL("..", import.meta.url),
     encoding: "utf8"
@@ -287,18 +258,13 @@ test("downloadable resume contains the current Canadian facts", () => {
   assert.match(text, /\+1 437-212-3702/);
   assert.match(text, /Applied AI Engineer/);
   assert.match(text, /Jun 2026 - Nov 2026/);
-  assert.match(text, /BarLens, Toronto/);
-
-  assert.match(text, /64%/);
-  assert.match(text, /LangSmith/);
-  assert.match(text, /10k concurrent users/);
+  assert.match(text, /BarLens \(1Pour\), Toronto/);
+  assert.match(text, /171 of 185/);
+  assert.match(text, /1,228 unit-test files/);
+  assert.match(text, /1,000 concurrent users/);
   assert.match(text, /Aug 2024 - Aug 2025/);
-  assert.match(text, /Data Engineering Intern/);
-  assert.match(text, /Uarra, Nigeria \(Remote\)/);
-
-  assert.doesNotMatch(text, /Dec 2024 - Aug 2025/);
-  assert.match(text, /Remote Codex Control/);
-  assert.match(text, /Specialization in Artificial Intelligence/);
+  assert.match(text, /Zaza Technology \(Sharperly, now Uarra\)/);
+  assert.doesNotMatch(text, /64%|LangSmith|10k concurrent users|20\+ hospitality|Dec 2024 - Aug 2025|Airflow/);
   assert.doesNotMatch(text, /\+91|Gandhinagar, Gujarat|Final-year/);
 });
 
@@ -321,6 +287,5 @@ test("resume project updates preserve ownership, methods and dataset grain", asy
   assert.match(ttc.text, /1,111,831/);
   assert.match(ttc.text, /1,086,378/);
   const homepage = await fetchText("/");
-  assert.match(homepage.text, /250 rows/);
-  assert.match(homepage.text, /4,096-token context window/);
+  assert.match(homepage.text, /250-row native test set/);
 });

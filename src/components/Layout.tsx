@@ -12,7 +12,7 @@ interface LayoutProps {
   showAssistant?: boolean;
 }
 
-export function Layout({ children, roleLine, showAssistant = true }: LayoutProps) {
+export function Layout({ children, roleLine, showAssistant = false }: LayoutProps) {
   return (
     <div className="app-shell">
       <header className={roleLine ? "site-header site-header-with-role" : "site-header"}>

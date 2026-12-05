@@ -139,23 +139,29 @@ export function PrimaryNav({ items }: PrimaryNavProps) {
       <nav className="main-nav" aria-label="Primary navigation">
         {items.map((item) => renderLink(item, item.secondary ? "nav-link nav-link-secondary" : "nav-link"))}
 
-        <div className="nav-more" ref={moreRef}>
-          <button
-            type="button"
-            className={`nav-link nav-more-toggle${secondaryActive ? " active" : ""}`}
-            aria-expanded={moreOpen}
-            aria-controls="nav-more-menu"
-            onClick={() => setMoreOpen((open) => !open)}
-          >
-            More
-            <Chevron direction="down" className="nav-caret" />
-          </button>
-          {moreOpen ? (
-            <div id="nav-more-menu" className="nav-more-menu">
-              {secondaryItems.map((item) => renderLink(item, "nav-menu-link"))}
-            </div>
-          ) : null}
-        </div>
+        {secondaryItems.length ? (
+          <div className="nav-more" ref={moreRef}>
+            <button
+              type="button"
+              className={`nav-link nav-more-toggle${secondaryActive ? " active" : ""}`}
+              aria-expanded={moreOpen}
+              aria-controls="nav-more-menu"
+              onClick={() => setMoreOpen((open) => !open)}
+            >
+              More
+              <Chevron direction="down" className="nav-caret" />
+            </button>
+            {moreOpen ? (
+              <div id="nav-more-menu" className="nav-more-menu">
+                {secondaryItems.map((item) => renderLink(item, "nav-menu-link"))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        <a href="/go/resume" className="btn btn-primary nav-resume-btn" target="_blank" rel="noreferrer">
+          Resume (PDF)
+        </a>
       </nav>
 
       <button
@@ -180,7 +186,7 @@ export function PrimaryNav({ items }: PrimaryNavProps) {
           <nav id="nav-sheet" className="nav-sheet" aria-label="Site menu">
             {items.map((item) => renderLink(item, "nav-menu-link"))}
             <a href="/go/resume" className="btn btn-primary nav-sheet-cta" target="_blank" rel="noreferrer">
-              Download Resume
+              Resume (PDF)
             </a>
           </nav>
         </>
