@@ -14,7 +14,7 @@ export const siteConfig = {
   description: "Vector AI Scholar and York University MSc (AI) graduate. I build production AI features, data pipelines, and backend systems.",
   role: "Applied AI Engineer",
   heroTagline: "Applied AI & Data Engineering",
-  heroSummary: "I turn messy real-world data and unreliable models into software people actually use. Built public transit analytics, privacy-first AI assistants, and live hospitality inventory tools. MSc AI (York), Vector AI Scholar.",
+  heroSummary: "I turn messy data and unreliable models into software people use: public transit analytics, privacy-first AI assistants, and live hospitality tools. MSc in AI (York), Vector AI Scholar.",
   focus: "Applied AI • Data Engineering • Backend Systems",
   location: "Toronto, Ontario, Canada",
   email: "iampatelom@gmail.com",
@@ -43,18 +43,18 @@ export const socialLinks = [
 ];
 
 export const skills = [
-  { category: "Languages", items: "Python, SQL, TypeScript, JavaScript" },
+  { category: "Languages", items: "Python, SQL, TypeScript, JavaScript, Java" },
   {
     category: "AI & ML",
-    items: "PyTorch, scikit-learn, Hugging Face, Pandas, NumPy, LLM APIs (Anthropic, OpenAI, Gemini), RAG, model evaluation"
+    items: "PyTorch, scikit-learn, Hugging Face, Pandas, NumPy, LLM APIs (Anthropic, OpenAI, Gemini), MCP, RAG, QLoRA, model evaluation"
   },
   {
     category: "Data & Backend",
-    items: "PostgreSQL, Supabase, DuckDB, Parquet, MongoDB, FastAPI, Flask, Next.js, ETL pipelines"
+    items: "PostgreSQL, pgvector, Supabase, DuckDB, Parquet, MongoDB, Redis, FastAPI, Flask, Next.js, ETL pipelines"
   },
   {
-    category: "Engineering",
-    items: "Docker, GitHub Actions, Vitest, Playwright, Sentry, Vercel, Cloudflare Workers, Git"
+    category: "Cloud & Engineering",
+    items: "AWS, GCP, Cloudflare Workers, Vercel, Docker, GitHub Actions (CI/CD), Vitest, Playwright, Sentry, Git"
   }
 ] as const satisfies readonly SkillGroup[];
 

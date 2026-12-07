@@ -3,6 +3,13 @@ import Link from "next/link";
 import { ContactForm } from "@/components/ContactForm";
 import { DisclosureSection } from "@/components/DisclosureSection";
 import { Layout } from "@/components/Layout";
+import {
+  GitHubIcon,
+  GmailIcon,
+  KaggleIcon,
+  LinkedInIcon,
+  ResumePdfIcon
+} from "@/components/ProjectLinkIcons";
 import { Section } from "@/components/Section";
 import { SelectedProjects } from "@/components/SelectedProjects";
 import { TimelineItem } from "@/components/TimelineItem";
@@ -30,26 +37,42 @@ export default async function HomePage() {
       <div className="container">
         <section className="hero home-intro animate-rise" id="about">
           <div className="hero-copy">
-            <p className="eyebrow">{siteConfig.location}</p>
-            <div className="hero-title-wrap">
-              <h1>{siteConfig.name}</h1>
+            <div className="hero-name-row">
+              <div className="hero-title-wrap">
+                <h1>{siteConfig.name}</h1>
+              </div>
+              <div className="hero-cta">
+                <a href="/go/resume" aria-label="Open Resume PDF" className="btn btn-primary hero-action-btn" target="_blank" rel="noreferrer">
+                  <ResumePdfIcon />
+                  <span>Resume (PDF)</span>
+                </a>
+                <div className="hero-social-icons" aria-label="Profiles and contact">
+                  <a href={`mailto:${siteConfig.email}`} className="social-icon-btn" aria-label="Email Om via Gmail" title="Gmail">
+                    <GmailIcon />
+                  </a>
+                  <a href="https://github.com/PATELOM925" className="social-icon-btn" aria-label="GitHub" title="GitHub" target="_blank" rel="noreferrer">
+                    <GitHubIcon size={17} />
+                  </a>
+                  <a href="https://www.linkedin.com/in/om-m-patel" className="social-icon-btn" aria-label="LinkedIn" title="LinkedIn" target="_blank" rel="noreferrer">
+                    <LinkedInIcon />
+                  </a>
+                  <a href="https://www.kaggle.com/iamommpatel" className="social-icon-btn" aria-label="Kaggle" title="Kaggle" target="_blank" rel="noreferrer">
+                    <KaggleIcon />
+                  </a>
+                </div>
+              </div>
             </div>
-            <p className="home-role">{siteConfig.heroTagline}</p>
-            <p className="home-summary">{siteConfig.heroSummary}</p>
-            <div className="hero-cta">
-              <a href="/go/resume" aria-label="Open Resume PDF" className="btn btn-primary" target="_blank" rel="noreferrer">
-                Resume (PDF)
-              </a>
-              <Link href="/demos/ttc-pulse" className="btn btn-secondary">
-                Live Demos
-              </Link>
-              <a href="https://github.com/PATELOM925" className="btn btn-secondary" target="_blank" rel="noreferrer">
-                GitHub
-              </a>
-              <a href="https://www.linkedin.com/in/om-m-patel" className="btn btn-secondary" target="_blank" rel="noreferrer">
-                LinkedIn
-              </a>
-            </div>
+            <p className="home-role">
+              {siteConfig.heroTagline}
+              <span aria-hidden="true"> · </span>
+              <span className="home-avail-inline">Toronto, ON · Open to full-time roles in Canada</span>
+            </p>
+            <p className="home-summary">
+              I turn messy data and unreliable models into software people use: public transit analytics,
+              privacy-first AI assistants, and live hospitality tools.{" "}
+              <span className="hero-credential">MSc in AI (York)</span>,{" "}
+              <span className="hero-credential">Vector AI Scholar</span>.
+            </p>
           </div>
 
           <div className="hero-image-wrap">
@@ -64,14 +87,15 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <p className="home-availability">Open to full-time roles in Canada.</p>
-
         <Section
           id="projects"
           title="Selected Projects"
           action={<Link href="/projects" className="text-link">All projects</Link>}
         >
-          <SelectedProjects projects={selectedProjects.map((project) => project.frontmatter)} />
+          <SelectedProjects
+            projects={selectedProjects.map((project) => project.frontmatter)}
+            totalProjects={allProjects.length}
+          />
         </Section>
 
         <Section id="experience" title="Experience">

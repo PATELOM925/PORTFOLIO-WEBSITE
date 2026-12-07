@@ -25,19 +25,26 @@ test("homepage presents the streamlined recruiter-first Canada profile", async (
   assert.doesNotMatch(text, /id="fit-check"|assistant-fab|assistant-select|Role Fit Check/);
 });
 
-test("selected projects showcase shows TTC Pulse, PDot, and Remote Codex Control with preview visuals", async () => {
+test("selected projects showcase shows TTC Pulse, PDot, Remote Codex Control, and an All Projects 4th card", async () => {
   const { response, text } = await fetchText("/");
   assert.equal(response.status, 200);
   const start = text.indexOf('<section id="projects"');
   const selected = text.slice(start, text.indexOf("</section>", start));
-  assert.equal((selected.match(/class="card project-spotlight"/g) || []).length, 3);
-  const titles = ["TTC Pulse", "PDot", "Remote Codex Control"];
+  assert.equal((selected.match(/class="card project-spotlight/g) || []).length, 4);
+  const titles = ["TTC Pulse", "PDot", "Remote Codex Control", "All Projects"];
   let previous = -1;
   for (const title of titles) {
     const position = selected.indexOf(title);
     assert.ok(position > previous, `${title} appears in order`);
     previous = position;
   }
+  assert.match(selected, /Show All Projects/);
+  assert.match(selected, /View all (?:<!-- -->)?\d+(?:<!-- -->)? projects/);
+  assert.match(text, /class="hero-social-icons"/);
+  assert.match(text, /title="Gmail"/);
+  assert.match(text, /title="GitHub"/);
+  assert.match(text, /title="LinkedIn"/);
+  assert.match(text, /title="Kaggle"/);
   assert.match(selected, /Previous project/);
   assert.match(selected, /Next project/);
   assert.match(selected, /rcc-demo\.png/);
