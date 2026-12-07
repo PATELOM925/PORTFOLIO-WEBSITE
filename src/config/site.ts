@@ -14,12 +14,12 @@ export const siteConfig = {
   description: "Vector AI Scholar and York University MSc (AI) graduate. I build production AI features, data pipelines, and backend systems.",
   role: "Applied AI Engineer",
   heroTagline: "Applied AI & Data Engineering",
-  heroSummary: "Vector AI Scholar and York University MSc (AI) graduate. I build production AI features, data pipelines, and backend systems, and test them before they reach users.",
+  heroSummary: "I turn messy real-world data and unreliable models into software people actually use. Built public transit analytics, privacy-first AI assistants, and live hospitality inventory tools. MSc AI (York), Vector AI Scholar.",
   focus: "Applied AI • Data Engineering • Backend Systems",
   location: "Toronto, Ontario, Canada",
   email: "iampatelom@gmail.com",
   phone: "+1 437-212-3702",
-  resumePath: "/assets/Om_Resume.pdf?v=2026-12-05",
+  resumePath: "/assets/Om_Resume.pdf?v=2026-12-07",
   profileImage: "/assets/profile-photo.jpg",
   logoPath: "/assets/om-monogram.svg",
   formspreeId: (((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env) || {})["NEXT_PUBLIC_FORMSPREE_ID"] || "xnnjbpve",
@@ -122,10 +122,10 @@ export const industryExperience: ExperienceEntry[] = [
   {
     title: "Applied AI Engineer",
     organization: "BarLens (1Pour), Toronto · Co-op Jun - Aug 2026; contract Sep - Nov 2026",
-    description: "Built and maintained a production bar-inventory app (Next.js, Supabase PostgreSQL) live at two pilot locations; authored 171 of 185 merged PRs.",
+    description: "Built an AI-assisted hospitality-inventory application (Next.js, Supabase PostgreSQL) live at 20+ locations.",
     period: "Jun 2026 - Nov 2026",
     bullets: [
-      "Built and maintained a production bar-inventory app (Next.js, Supabase PostgreSQL) live at two pilot locations; authored 171 of 185 merged pull requests.",
+      "Built an AI-assisted hospitality-inventory application (Next.js, Supabase PostgreSQL) live at 20+ locations.",
       "Integrated Gemini vision with a fallback path and guardrails to suggest bottle readings; staff confirm each reading before stock counts change.",
       "Automated POS sales intake from emailed PDF and CSV reports into normalized records for daily variance reconciliation; evolved the schema through 290 migrations.",
       "Shipped with 1,228 unit-test files, 25 Playwright end-to-end suites, CI, and Sentry; fixed a 35-minute production database hang by spreading scheduled jobs and bounding reads (7 PRs)."
@@ -141,18 +141,18 @@ export const industryExperience: ExperienceEntry[] = [
   },
   {
     title: "Data Engineer",
-    organization: "Zaza Technology (Sharperly, now Uarra), Remote · Full-time (final-semester internship Jan - May 2025)",
-    description: "Built Python/Pandas ETL pipelines into PostgreSQL and split Flask services into Dockerized components on Render, cutting route latency 30-40% (1 s to 600 ms).",
+    organization: "Uarra, Nigeria (Remote) · Full-time",
+    description: "Gave the product team route and usage analytics from raw API logs and cut route-request latency 30-40% (1 s to 600 ms) by splitting a monolithic service on AWS.",
     period: "Aug 2024 - Aug 2025",
     bullets: [
       "Built Python and Pandas ETL pipelines to parse API logs and load request, route, and usage data into a PostgreSQL analytics database for product dashboards.",
-      "Split Flask services into Dockerized components on Render; reduced route latency by 30-40% (about 1 s to 600 ms) with over 94% success at 1,000 concurrent users in simulated load tests.",
+      "Split Flask services into Dockerized components on AWS; reduced route latency by 30-40% (about 1 s to 600 ms) with over 94% success at 1,000 concurrent users in simulated load tests.",
       "Coordinated with backend and testing teams to monitor API behavior and validate aggregated outputs."
     ]
   },
   {
-    title: "Data Science and ML Intern",
-    organization: "Zaza Technology (Sharperly, now Uarra), Remote · Data Engineering team",
+    title: "Data Engineering Intern",
+    organization: "Uarra, Nigeria (Remote)",
     description: "Built a local Python/Flask Plus Codes geocoding service, prepared versioned address datasets, and built Paystack payment flows.",
     period: "Mar 2024 - Jul 2024",
     bullets: [

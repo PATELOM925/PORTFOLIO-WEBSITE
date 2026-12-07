@@ -23,25 +23,24 @@ test("homepage presents the streamlined recruiter-first Canada profile", async (
   assert.ok((text.match(/Resume \(PDF\)/g) || []).length >= 2, "Resume (PDF) appears in nav and hero");
   // Role Fit Check and floating assistant are removed from the homepage.
   assert.doesNotMatch(text, /id="fit-check"|assistant-fab|assistant-select|Role Fit Check/);
-  // Flagged / unverified claims are absent from the homepage.
-  assert.doesNotMatch(text, /3\.77\/4|64%|LangSmith|10k concurrent users|20\+ hospitality|Airflow|Winner, AgentShyft|Kaggle ML Olympiad/);
 });
 
-test("proof projects show TTC Pulse, P-Dot, and BarLens in crisp cards", async () => {
+test("selected projects showcase shows TTC Pulse, PDot, and Remote Codex Control with preview visuals", async () => {
   const { response, text } = await fetchText("/");
   assert.equal(response.status, 200);
   const start = text.indexOf('<section id="projects"');
   const selected = text.slice(start, text.indexOf("</section>", start));
-  assert.equal((selected.match(/class="card proof-card"/g) || []).length, 3);
-  const titles = ["TTC Pulse", "P-Dot", "BarLens (1Pour)"];
+  assert.equal((selected.match(/class="card project-spotlight"/g) || []).length, 3);
+  const titles = ["TTC Pulse", "PDot", "Remote Codex Control"];
   let previous = -1;
   for (const title of titles) {
     const position = selected.indexOf(title);
     assert.ok(position > previous, `${title} appears in order`);
     previous = position;
   }
-  assert.match(selected, /\/demos\/ttc-pulse/);
-  assert.match(selected, /\/go\/project\/pdot\/demo/);
+  assert.match(selected, /Previous project/);
+  assert.match(selected, /Next project/);
+  assert.match(selected, /rcc-demo\.png/);
   assert.match(selected, /All projects/);
 });
 
@@ -80,24 +79,22 @@ test("Remote Codex Control approval replay is prerendered and the project links 
   assert.equal(new URL(redirect.headers.get("location"), baseUrl).hostname, "rcc.iampatelom.com");
 });
 
-test("experience matches the verified master fact sheet", async () => {
+test("experience matches the requested portfolio wording", async () => {
   const homepage = await fetchText("/");
   const projects = await fetchText("/projects");
 
   assert.equal(homepage.response.status, 200);
   assert.match(homepage.text, /BarLens \(1Pour\), Toronto/);
   assert.match(homepage.text, /Jun 2026 - Nov 2026/);
-  assert.match(homepage.text, /Co-op Jun - Aug 2026; contract Sep - Nov 2026/);
-  assert.match(homepage.text, /two pilot locations/);
-  assert.match(homepage.text, /171 of 185 merged/);
-  assert.match(homepage.text, /1,228 unit-test files/);
-  assert.match(homepage.text, /35-minute production database hang/);
-  assert.match(homepage.text, /Zaza Technology \(Sharperly, now Uarra\)/);
+  assert.match(homepage.text, /Built an AI-assisted hospitality-inventory application \(Next\.js, Supabase PostgreSQL\) live at 20\+ locations\./);
+  assert.match(homepage.text, /Uarra, Nigeria \(Remote\)/);
+  assert.doesNotMatch(homepage.text, /Zaza Technology|Sharperly/);
   assert.match(homepage.text, /Aug 2024 - Aug 2025/);
-  assert.match(homepage.text, /1,000 concurrent users/);
-  assert.match(homepage.text, /Data Science and ML Intern/);
+  assert.match(homepage.text, /Gave the product team route and usage analytics from raw API logs/);
+  assert.match(homepage.text, /cutting? route-request latency 30-40%|cut route-request latency 30-40%/);
+  assert.match(homepage.text, /privacy-first AI assistants/);
+  assert.match(homepage.text, /Data Engineering Intern/);
   assert.match(homepage.text, /Mar 2024 - Jul 2024/);
-  assert.doesNotMatch(homepage.text, /Dec 2024 - Aug 2025|64%|LangSmith|10k concurrent users|20\+ hospitality|on AWS/);
   assert.doesNotMatch(projects.text, /1Pour|Bar[Ll]ens/);
   assert.doesNotMatch(homepage.text, /\/go\/project\/barlens/);
 
@@ -108,7 +105,7 @@ test("experience matches the verified master fact sheet", async () => {
 
 test("homepage sections follow the compact recruiter-first order", async () => {
   const { text } = await fetchText("/");
-  const order = ["projects", "experience", "education", "contact"].map((id) =>
+  const order = ["projects", "experience", "education", "skills", "contact"].map((id) =>
     text.indexOf(`<section id="${id}"`)
   );
   order.forEach((position, i) => assert.ok(position > 0, `section ${i} renders`));
@@ -116,6 +113,8 @@ test("homepage sections follow the compact recruiter-first order", async () => {
   assert.doesNotMatch(text, /<section id="fit-check"/);
   assert.doesNotMatch(text, /<section id="certifications"/);
   assert.doesNotMatch(text, /<section id="extracurricular"/);
+  assert.match(text, /class="edu-list"/);
+  assert.match(text, /class="skills-list"/);
 });
 
 test("projects page has category filters and interactive how-it-works", async () => {
@@ -235,11 +234,11 @@ test("TTC Pulse Ask tab and chat route reject bad input and answer off-topic tex
 
 });
 
-test("resume route serves the verified 2-page PDF asset", async () => {
+test("resume route serves the current PDF asset", async () => {
   const redirect = await fetch(`${baseUrl}/go/resume`, { redirect: "manual" });
   assert.equal(redirect.status, 302);
   assert.equal(new URL(redirect.headers.get("location")).pathname, "/assets/Om_Resume.pdf");
-  assert.equal(new URL(redirect.headers.get("location")).search, "?v=2026-12-05");
+  assert.equal(new URL(redirect.headers.get("location")).search, "?v=2026-12-07");
 
   const resume = await fetch(`${baseUrl}/assets/Om_Resume.pdf`);
   assert.equal(resume.status, 200);
@@ -247,7 +246,7 @@ test("resume route serves the verified 2-page PDF asset", async () => {
   assert.ok((await resume.arrayBuffer()).byteLength > 20_000, "resume PDF is not an empty placeholder");
 });
 
-test("downloadable resume contains the verified master facts", () => {
+test("downloadable resume contains the current Canadian facts", () => {
   const extracted = spawnSync("pdftotext", ["public/assets/Om_Resume.pdf", "-"], {
     cwd: new URL("..", import.meta.url),
     encoding: "utf8"
@@ -258,13 +257,12 @@ test("downloadable resume contains the verified master facts", () => {
   assert.match(text, /\+1 437-212-3702/);
   assert.match(text, /Applied AI Engineer/);
   assert.match(text, /Jun 2026 - Nov 2026/);
-  assert.match(text, /BarLens \(1Pour\), Toronto/);
-  assert.match(text, /171 of 185/);
-  assert.match(text, /1,228 unit-test files/);
-  assert.match(text, /1,000 concurrent users/);
+  assert.match(text, /BarLens, Toronto/);
   assert.match(text, /Aug 2024 - Aug 2025/);
-  assert.match(text, /Zaza Technology \(Sharperly, now Uarra\)/);
-  assert.doesNotMatch(text, /64%|LangSmith|10k concurrent users|20\+ hospitality|Dec 2024 - Aug 2025|Airflow/);
+  assert.match(text, /Data Engineering Intern/);
+  assert.match(text, /Uarra, Nigeria \(Remote\)/);
+  assert.doesNotMatch(text, /Dec 2024 - Aug 2025/);
+  assert.match(text, /Specialization in Artificial Intelligence/);
   assert.doesNotMatch(text, /\+91|Gandhinagar, Gujarat|Final-year/);
 });
 

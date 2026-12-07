@@ -3,8 +3,8 @@ import Link from "next/link";
 import { ContactForm } from "@/components/ContactForm";
 import { DisclosureSection } from "@/components/DisclosureSection";
 import { Layout } from "@/components/Layout";
-import { SourceLink } from "@/components/ProjectLinkIcons";
 import { Section } from "@/components/Section";
+import { SelectedProjects } from "@/components/SelectedProjects";
 import { TimelineItem } from "@/components/TimelineItem";
 import {
   education,
@@ -13,37 +13,17 @@ import {
   skills,
   socialLinks
 } from "@/config/site";
+import { getAllProjects } from "@/lib/content";
 import { jsonLdHtml, personJsonLd } from "@/lib/seo";
 
-const proofProjects = [
-  {
-    title: "TTC Pulse",
-    meta: "Data Engineering · Applied AI · Live",
-    summary:
-      "DuckDB and Parquet pipeline over 1,111,831 Toronto transit delay events (8 gold marts) with small-sample score adjustment, live TTC alerts, and a grounded multi-model Ask chat on Cloudflare Workers.",
-    primary: { label: "Open Live Demo", href: "/demos/ttc-pulse", external: false },
-    secondary: { label: "How it works", href: "/projects/ttc-interactive-dashboard" },
-    github: "/go/project/ttc-interactive-dashboard/github"
-  },
-  {
-    title: "P-Dot",
-    meta: "Applied AI · Live since Oct 2026",
-    summary:
-      "AI assistant with OAuth PKCE, hash-pinned read-only MCP tool schemas, pgvector memory, and four Nemotron model tiers. Authored 538 of 554 commits with 121 test files.",
-    primary: { label: "Try it live", href: "/go/project/pdot/demo", external: true },
-    secondary: { label: "How it works", href: "/projects/pdot" },
-    github: "/go/project/pdot/github"
-  },
-  {
-    title: "BarLens (1Pour)",
-    meta: "Production App · Jun - Nov 2026",
-    summary:
-      "Production hospitality inventory app (Next.js, Supabase PostgreSQL) live at two pilot locations. Authored 171 of 185 merged PRs across 290 migrations, 1,228 unit-test files, and 25 Playwright suites, with Gemini vision and human confirmation.",
-    primary: { label: "Role details", href: "#experience", external: false }
-  }
-];
+const FEATURED_SLUGS = ["ttc-interactive-dashboard", "pdot", "remote-codex-control"] as const;
 
-export default function HomePage() {
+export default async function HomePage() {
+  const allProjects = await getAllProjects();
+  const selectedProjects = FEATURED_SLUGS.flatMap((slug) =>
+    allProjects.filter((project) => project.frontmatter.slug === slug)
+  );
+
   return (
     <Layout roleLine={siteConfig.heroTagline} showAssistant={false}>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(personJsonLd())} />
@@ -88,37 +68,10 @@ export default function HomePage() {
 
         <Section
           id="projects"
-          title="Proof Projects"
+          title="Selected Projects"
           action={<Link href="/projects" className="text-link">All projects</Link>}
         >
-          <div className="proof-grid">
-            {proofProjects.map((project) => (
-              <article key={project.title} className="card proof-card">
-                <p className="project-meta">{project.meta}</p>
-                <h3>{project.title}</h3>
-                <p className="proof-summary">{project.summary}</p>
-                <div className="showcase-links">
-                  {project.primary.external ? (
-                    <a href={project.primary.href} className="btn btn-primary" target="_blank" rel="noreferrer">
-                      {project.primary.label}
-                    </a>
-                  ) : (
-                    <Link href={project.primary.href} className="btn btn-primary">
-                      {project.primary.label}
-                    </Link>
-                  )}
-                  {project.secondary ? (
-                    <Link href={project.secondary.href} className="text-link">
-                      {project.secondary.label}
-                    </Link>
-                  ) : null}
-                  {project.github ? (
-                    <SourceLink href={project.github} label={`View ${project.title} source on GitHub`} />
-                  ) : null}
-                </div>
-              </article>
-            ))}
-          </div>
+          <SelectedProjects projects={selectedProjects.map((project) => project.frontmatter)} />
         </Section>
 
         <Section id="experience" title="Experience">
@@ -137,27 +90,32 @@ export default function HomePage() {
           </div>
         </Section>
 
-        <Section id="education" title="Education & Skills">
-          <div className="timeline-grid">
+        <Section id="education" title="Education">
+          <div className="edu-list">
             {education.map((item) => (
-              <article key={item.degree} className="timeline-item">
-                <div className="timeline-top">
-                  <h3>{item.degree}</h3>
-                  <p>{item.school}</p>
+              <article key={item.degree} className="edu-row">
+                <div className="edu-head">
+                  <h3 className="edu-title">
+                    <span>{item.degree}</span>
+                    <span className="edu-sep" aria-hidden="true">, </span>
+                    <span className="edu-school">{item.school}</span>
+                  </h3>
+                  <span className="edu-period">{item.period}</span>
                 </div>
-                <p className="timeline-period">{item.period}</p>
-                {item.gpa ? (
-                  <p>
-                    <strong>GPA:</strong> {item.gpa}
+                {item.note || item.gpa ? (
+                  <p className="edu-sub">
+                    {[item.note, item.gpa ? `GPA: ${item.gpa}` : null].filter(Boolean).join(" · ")}
                   </p>
                 ) : null}
-                {item.note ? <p>{item.note}</p> : null}
               </article>
             ))}
           </div>
-          <dl className="skills-compact">
+        </Section>
+
+        <Section id="skills" title="Skills">
+          <dl className="skills-list">
             {skills.map((group) => (
-              <div key={group.category} className="skills-compact-row">
+              <div key={group.category} className="skills-row">
                 <dt>{group.category}</dt>
                 <dd>{group.items}</dd>
               </div>

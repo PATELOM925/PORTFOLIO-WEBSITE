@@ -1459,65 +1459,82 @@ button:disabled { opacity: 0.7; cursor: progress; }
   line-height: 1.55;
 }
 
-.proof-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.15rem;
-}
-
-.proof-card {
+.edu-list {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
-  padding: 1.25rem;
+  border-top: 1px solid var(--line);
 }
 
-.proof-card h3 {
-  margin: 0;
-  font-size: 1.15rem;
+.edu-row {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
 }
 
-.proof-summary {
+.edu-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.edu-title {
   margin: 0;
+  font-size: 0.97rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.edu-school {
+  font-weight: 500;
   color: var(--ink-soft);
-  font-size: 0.93rem;
-  line-height: 1.55;
-  flex: 1;
 }
 
-.skills-compact {
-  margin: 1.25rem 0 0;
+.edu-period {
+  flex-shrink: 0;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.edu-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.skills-list {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.skills-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem 1.4rem;
-  padding: 1.1rem 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 0.4rem 1.25rem;
+  align-items: baseline;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--line);
 }
 
-.skills-compact-row {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.skills-compact-row dt {
-  font-size: 0.8rem;
+.skills-row dt {
+  font-size: 0.82rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ink);
 }
 
-.skills-compact-row dd {
+.skills-row dd {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   color: var(--ink-soft);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
-@media (max-width: 900px) {
-  .proof-grid { grid-template-columns: 1fr; }
-  .skills-compact { grid-template-columns: 1fr; }
+@media (max-width: 720px) {
+  .edu-head { flex-direction: column; gap: 0.15rem; }
+  .skills-row { grid-template-columns: 1fr; gap: 0.2rem; }
 }
