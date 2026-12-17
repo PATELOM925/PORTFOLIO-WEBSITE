@@ -19,7 +19,7 @@ export const siteConfig = {
   location: "Toronto, Ontario, Canada",
   email: "iampatelom@gmail.com",
   phone: "+1 437-212-3702",
-  resumePath: "/assets/Om_Resume.pdf?v=2026-12-07",
+  resumePath: "/assets/Om_Resume.pdf?v=2026-12-17",
   profileImage: "/assets/profile-photo.jpg",
   logoPath: "/assets/om-monogram.svg",
   formspreeId: (((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env) || {})["NEXT_PUBLIC_FORMSPREE_ID"] || "xnnjbpve",

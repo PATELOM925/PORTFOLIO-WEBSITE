@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const baseUrl = process.env.PORTFOLIO_BASE_URL || "http://127.0.0.1:3100";
@@ -244,13 +245,17 @@ test("TTC Pulse Ask tab and chat route reject bad input and answer off-topic tex
 test("resume route serves the current PDF asset", async () => {
   const redirect = await fetch(`${baseUrl}/go/resume`, { redirect: "manual" });
   assert.equal(redirect.status, 302);
-  assert.equal(new URL(redirect.headers.get("location")).pathname, "/assets/Om_Resume.pdf");
-  assert.equal(new URL(redirect.headers.get("location")).search, "?v=2026-12-07");
+  const destination = new URL(redirect.headers.get("location"));
+  assert.equal(destination.origin, new URL(baseUrl).origin);
+  assert.equal(destination.pathname, "/assets/Om_Resume.pdf");
+  assert.equal(destination.search, "?v=2026-12-17");
 
-  const resume = await fetch(`${baseUrl}/assets/Om_Resume.pdf`);
+  const resume = await fetch(destination);
   assert.equal(resume.status, 200);
   assert.equal(resume.headers.get("content-type"), "application/pdf");
-  assert.ok((await resume.arrayBuffer()).byteLength > 20_000, "resume PDF is not an empty placeholder");
+  const expected = readFileSync(new URL("../public/assets/Om_Resume.pdf", import.meta.url));
+  const actual = Buffer.from(await resume.arrayBuffer());
+  assert.ok(actual.equals(expected), "The served PDF matches the release asset");
 });
 
 test("downloadable resume contains the current Canadian facts", () => {
@@ -260,6 +265,7 @@ test("downloadable resume contains the current Canadian facts", () => {
   });
 
   assert.equal(extracted.status, 0, extracted.stderr);
+  assert.equal(extracted.stdout.split("\f").filter((page) => page.trim()).length, 2);
   const text = extracted.stdout.replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-");
   assert.match(text, /\+1 437-212-3702/);
   assert.match(text, /Applied AI Engineer/);
@@ -267,7 +273,8 @@ test("downloadable resume contains the current Canadian facts", () => {
   assert.match(text, /BarLens, Toronto/);
   assert.match(text, /Aug 2024 - Aug 2025/);
   assert.match(text, /Data Engineering Intern/);
-  assert.match(text, /Uarra, Nigeria \(Remote\)/);
+  assert.match(text, /Uarra, Remote/);
+  assert.match(text, /10k\+ concurrent users/);
   assert.doesNotMatch(text, /Dec 2024 - Aug 2025/);
   assert.match(text, /Specialization in Artificial Intelligence/);
   assert.doesNotMatch(text, /\+91|Gandhinagar, Gujarat|Final-year/);
