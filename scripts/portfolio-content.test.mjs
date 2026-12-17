@@ -17,7 +17,7 @@ test("homepage presents the streamlined recruiter-first Canada profile", async (
   assert.match(text, /Applied AI/);
   assert.match(text, /Aug 2026/);
   assert.match(text, /\+1 437-212-3702/);
-  assert.match(text, /BarLens \(1Pour\)/);
+  assert.match(text, /BarLens, Toronto/);
   assert.match(text, /Resume \(PDF\)/);
   assert.match(text, /Open to full-time roles in Canada/);
   // Prominent Resume (PDF) button appears in both top nav and hero.
@@ -92,7 +92,7 @@ test("experience matches the requested portfolio wording", async () => {
   const projects = await fetchText("/projects");
 
   assert.equal(homepage.response.status, 200);
-  assert.match(homepage.text, /BarLens \(1Pour\), Toronto/);
+  assert.match(homepage.text, /BarLens, Toronto/);
   assert.match(homepage.text, /Jun 2026 - Nov 2026/);
   assert.match(homepage.text, /Built an AI-assisted hospitality-inventory application \(Next\.js, Supabase PostgreSQL\) live at 20\+ locations\./);
   assert.match(homepage.text, /Uarra, Nigeria \(Remote\)/);
@@ -100,6 +100,14 @@ test("experience matches the requested portfolio wording", async () => {
   assert.match(homepage.text, /Aug 2024 - Aug 2025/);
   assert.match(homepage.text, /Gave the product team route and usage analytics from raw API logs/);
   assert.match(homepage.text, /cutting? route-request latency 30-40%|cut route-request latency 30-40%/);
+  assert.match(homepage.text, /Python, SQL, and Airflow ETL pipelines/);
+  assert.match(homepage.text, /Data &amp; Backend<\/dt><dd>[^<]*Airflow/);
+  assert.match(homepage.text, /over 94% success at 10k\+ concurrent users in simulated load tests/);
+  assert.match(homepage.text, /daily usage and variance ledger/);
+  assert.match(homepage.text, /daily ledger integrity across 20\+ live Ontario venues/);
+  assert.match(homepage.text, /Resolved a 35-minute production database hang/);
+  assert.match(homepage.text, /Reduced manual labeling effort by 64%/);
+  assert.doesNotMatch(homepage.text, /1Pour|1,000 concurrent users|290 migrations|1,228 unit-test files|25 Playwright|\(7 PRs\)/);
   assert.match(homepage.text, /privacy-first AI assistants/);
   assert.match(homepage.text, /Data Engineering Intern/);
   assert.match(homepage.text, /Mar 2024 - Jul 2024/);

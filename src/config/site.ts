@@ -50,7 +50,7 @@ export const skills = [
   },
   {
     category: "Data & Backend",
-    items: "PostgreSQL, pgvector, Supabase, DuckDB, Parquet, MongoDB, Redis, FastAPI, Flask, Next.js, ETL pipelines"
+    items: "PostgreSQL, pgvector, Supabase, DuckDB, Parquet, MongoDB, Redis, FastAPI, Flask, Next.js, Airflow, ETL pipelines"
   },
   {
     category: "Cloud & Engineering",
@@ -121,14 +121,14 @@ export const researchEntries: ResearchEntry[] = [
 export const industryExperience: ExperienceEntry[] = [
   {
     title: "Applied AI Engineer",
-    organization: "BarLens (1Pour), Toronto · Co-op Jun - Aug 2026; contract Sep - Nov 2026",
+    organization: "BarLens, Toronto · Co-op Jun - Aug 2026 · Contract Sep - Nov 2026",
     description: "Built an AI-assisted hospitality-inventory application (Next.js, Supabase PostgreSQL) live at 20+ locations.",
     period: "Jun 2026 - Nov 2026",
     bullets: [
-      "Built an AI-assisted hospitality-inventory application (Next.js, Supabase PostgreSQL) live at 20+ locations.",
-      "Integrated Gemini vision with a fallback path and guardrails to suggest bottle readings; staff confirm each reading before stock counts change.",
-      "Automated POS sales intake from emailed PDF and CSV reports into normalized records for daily variance reconciliation; evolved the schema through 290 migrations.",
-      "Shipped with 1,228 unit-test files, 25 Playwright end-to-end suites, CI, and Sentry; fixed a 35-minute production database hang by spreading scheduled jobs and bounding reads (7 PRs)."
+      "Built an automated POS email ingestion pipeline for EML, CSV, and PDF reports to feed a daily usage and variance ledger. Applied rule-based matching and routed ambiguous LLM mappings for human review so unverified suggestions could not change reported totals.",
+      "Designed Supabase PostgreSQL audit schemas, location-scoped access controls, and scheduled checks to verify daily ledger integrity across 20+ live Ontario venues.",
+      "Resolved a 35-minute production database hang by staggering scheduled ingestion and settlement jobs and limiting heavy PostgreSQL reads. Monitored production with Sentry.",
+      "Reduced manual labeling effort by 64% by building a TypeScript and Next.js vision pipeline with model fallback, structured JSON outputs, spending controls, on-device barcode detection, and adaptive image compression."
     ]
   },
   {
@@ -145,8 +145,8 @@ export const industryExperience: ExperienceEntry[] = [
     description: "Gave the product team route and usage analytics from raw API logs and cut route-request latency 30-40% (1 s to 600 ms) by splitting a monolithic service on AWS.",
     period: "Aug 2024 - Aug 2025",
     bullets: [
-      "Built Python and Pandas ETL pipelines to parse API logs and load request, route, and usage data into a PostgreSQL analytics database for product dashboards.",
-      "Split Flask services into Dockerized components on AWS; reduced route latency by 30-40% (about 1 s to 600 ms) with over 94% success at 1,000 concurrent users in simulated load tests.",
+      "Built Python, SQL, and Airflow ETL pipelines that turned raw API logs into request, route, and usage data for product dashboards backed by PostgreSQL.",
+      "Reduced route latency by 30-40% (about 1 s to 600 ms) by splitting a Flask service into Dockerized components on AWS. Achieved over 94% success at 10k+ concurrent users in simulated load tests.",
       "Coordinated with backend and testing teams to monitor API behavior and validate aggregated outputs."
     ]
   },
