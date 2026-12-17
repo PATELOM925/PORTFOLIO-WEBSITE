@@ -53,6 +53,11 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
               Live demo
             </a>
           ) : null}
+          {frontmatter.websiteUrl ? (
+            <a href={`/go/project/${frontmatter.slug}/website`} target="_blank" rel="noreferrer">
+              Visit website
+            </a>
+          ) : null}
           {frontmatter.youtubeUrl ? (
             <a href={`/go/project/${frontmatter.slug}/youtube`} target="_blank" rel="noreferrer">
               Video

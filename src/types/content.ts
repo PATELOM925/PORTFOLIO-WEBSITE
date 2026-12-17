@@ -9,6 +9,7 @@ export interface ProjectFrontmatter {
   status: PublishStatus;
   github?: string;
   demoUrl?: string;
+  websiteUrl?: string;
   youtubeUrl?: string;
   reportUrl?: string;
   publicationUrl?: string;

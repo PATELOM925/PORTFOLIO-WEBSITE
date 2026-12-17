@@ -437,7 +437,8 @@ export const projectRecords = [
         "HITL"
       ],
       "status": "published",
-      "thumbnail": "/assets/projects/synapse-ai.svg",
+      "thumbnail": "/assets/projects/edsynapse-homepage.webp",
+      "websiteUrl": "https://www.edsynapse.com/",
       "github": "https://github.com/PATELOM925/Synapse-AI",
       "featured": true,
       "featuredOrder": 1,

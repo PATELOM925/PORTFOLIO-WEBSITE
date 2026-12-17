@@ -26,13 +26,13 @@ test("homepage presents the streamlined recruiter-first Canada profile", async (
   assert.doesNotMatch(text, /id="fit-check"|assistant-fab|assistant-select|Role Fit Check/);
 });
 
-test("selected projects showcase shows TTC Pulse, PDot, Remote Codex Control, and an All Projects 4th card", async () => {
+test("selected projects shows Synapse AI fourth and All Projects fifth", async () => {
   const { response, text } = await fetchText("/");
   assert.equal(response.status, 200);
   const start = text.indexOf('<section id="projects"');
   const selected = text.slice(start, text.indexOf("</section>", start));
-  assert.equal((selected.match(/class="card project-spotlight/g) || []).length, 4);
-  const titles = ["TTC Pulse", "PDot", "Remote Codex Control", "All Projects"];
+  assert.equal((selected.match(/class="card project-spotlight/g) || []).length, 5);
+  const titles = ["TTC Pulse", "PDot", "Remote Codex Control", "Synapse AI", "All Projects"];
   let previous = -1;
   for (const title of titles) {
     const position = selected.indexOf(title);
@@ -49,6 +49,8 @@ test("selected projects showcase shows TTC Pulse, PDot, Remote Codex Control, an
   assert.match(selected, /Previous project/);
   assert.match(selected, /Next project/);
   assert.match(selected, /rcc-demo\.png/);
+  assert.match(selected, /edsynapse-homepage\.webp/);
+  assert.match(selected, /\/go\/project\/synapse-ai\/website/);
   assert.match(selected, /All projects/);
 });
 
@@ -59,6 +61,12 @@ test("project catalog removes PixelVault and uses the exact Synapse AI name", as
   assert.doesNotMatch(text, /PixelVault|image-processing-project/);
   assert.match(text, />Synapse AI</);
   assert.doesNotMatch(text, /Synapse AI:/);
+  assert.match(text, /edsynapse-homepage\.webp/);
+  assert.match(text, /\/go\/project\/synapse-ai\/website/);
+
+  const website = await fetch(`${baseUrl}/go/project/synapse-ai/website`, { redirect: "manual" });
+  assert.equal(website.status, 302);
+  assert.equal(website.headers.get("location"), "https://www.edsynapse.com/");
 
   const removed = await fetch(`${baseUrl}/projects/image-processing-project`);
   assert.equal(removed.status, 404);

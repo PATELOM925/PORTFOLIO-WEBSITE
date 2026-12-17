@@ -450,6 +450,16 @@ body.nav-locked .floating-assistant { display: none; }
 }
 
 .card-top { display: flex; flex-direction: column; gap: 0.4rem; }
+.project-card-preview {
+  display: block;
+  overflow: hidden;
+  border-radius: 0.55rem;
+}
+.project-card-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .project-card h3 a,
 .blog-card h3 a { text-decoration: none; }
 .tag-row { gap: 0.4rem; }

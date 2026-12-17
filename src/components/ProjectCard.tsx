@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { SourceLink, WorkflowIcon } from "@/components/ProjectLinkIcons";
 import { TagBadge } from "@/components/TagBadge";
@@ -11,6 +12,7 @@ const MAX_TAGS = 4;
 
 export function ProjectCard({ project }: ProjectCardProps) {
   const year = project.date.slice(0, 4);
+  const website = project.websiteUrl ? `/go/project/${project.slug}/website` : null;
 
   return (
     <article className="card project-card">
@@ -24,6 +26,11 @@ export function ProjectCard({ project }: ProjectCardProps) {
         <h3>
           <Link href={`/projects/${project.slug}`}>{project.title}</Link>
         </h3>
+        {website && project.thumbnail ? (
+          <a href={website} className="project-card-preview" target="_blank" rel="noreferrer" aria-label={`Open website for ${project.title}`}>
+            <Image src={project.thumbnail} alt={`${project.title} website screenshot`} width={1200} height={750} unoptimized />
+          </a>
+        ) : null}
         <p>{project.preview}</p>
       </div>
       <div className="tag-row">
@@ -42,6 +49,11 @@ export function ProjectCard({ project }: ProjectCardProps) {
         {project.demoUrl ? (
           <a href={`/go/project/${project.slug}/demo`} target="_blank" rel="noreferrer">
             Live demo
+          </a>
+        ) : null}
+        {website ? (
+          <a href={website} target="_blank" rel="noreferrer">
+            Visit website
           </a>
         ) : null}
         {project.youtubeUrl ? (

@@ -4,6 +4,7 @@ import { getProjectBySlug } from "@/lib/content";
 const targetMap = {
   github: "github",
   demo: "demoUrl",
+  website: "websiteUrl",
   youtube: "youtubeUrl",
   report: "reportUrl",
   publication: "publicationUrl"

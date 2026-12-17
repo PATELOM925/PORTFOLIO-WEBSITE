@@ -51,9 +51,11 @@ export function SelectedProjects({
     >
       {projects.map((project, i) => {
         const details = `/projects/${project.slug}`;
-        const target = project.demoUrl ? `/go/project/${project.slug}/demo` : details;
+        const website = project.websiteUrl ? `/go/project/${project.slug}/website` : null;
+        const demo = project.demoUrl ? `/go/project/${project.slug}/demo` : null;
+        const target = website ?? demo ?? details;
         const isDemo = project.slug === "remote-codex-control";
-        const isWebsite = project.slug === "pdot";
+        const isWebsite = Boolean(website) || project.slug === "pdot";
         const screenshot = project.slug === "ttc-interactive-dashboard" || isDemo || isWebsite;
         return (
           <article
@@ -65,9 +67,9 @@ export function SelectedProjects({
             <a
               href={target}
               className="showcase-visual"
-              aria-label={`${project.demoUrl ? "Open demo for" : "Explore"} ${project.title}`}
-              target={project.demoUrl ? "_blank" : undefined}
-              rel={project.demoUrl ? "noreferrer" : undefined}
+              aria-label={`${isWebsite ? "Open website for" : demo ? "Open demo for" : "Explore"} ${project.title}`}
+              target={website || demo ? "_blank" : undefined}
+              rel={website || demo ? "noreferrer" : undefined}
             >
               {project.thumbnail ? (
                 <Image
@@ -93,9 +95,9 @@ export function SelectedProjects({
               </h3>
               <p>{project.preview}</p>
               <div className="showcase-links">
-                {project.demoUrl ? (
+                {website || demo ? (
                   <a href={target} className="btn btn-primary" target="_blank" rel="noreferrer">
-                    {isDemo ? "Open demo" : "Try it live"}
+                    {website ? "Visit website" : isDemo ? "Open demo" : "Try it live"}
                   </a>
                 ) : null}
                 <Link href={details} className="workflow-link">

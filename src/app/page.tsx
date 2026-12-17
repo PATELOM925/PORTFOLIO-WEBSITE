@@ -23,7 +23,7 @@ import {
 import { getAllProjects } from "@/lib/content";
 import { jsonLdHtml, personJsonLd } from "@/lib/seo";
 
-const FEATURED_SLUGS = ["ttc-interactive-dashboard", "pdot", "remote-codex-control"] as const;
+const FEATURED_SLUGS = ["ttc-interactive-dashboard", "pdot", "remote-codex-control", "synapse-ai"] as const;
 
 export default async function HomePage() {
   const allProjects = await getAllProjects();
