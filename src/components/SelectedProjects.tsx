@@ -129,10 +129,7 @@ export function SelectedProjects({
           <h3>
             <Link href="/projects">All Projects</Link>
           </h3>
-          <p>
-            Explore the full catalog across Applied AI, Data Engineering, NLP research, and robotics with architecture notes,
-            repositories, and live demos.
-          </p>
+          <p>Explore more of the problems I have worked on, from forecasting driver pay to sorting waste with a robotic arm.</p>
           <div className="showcase-links">
             <Link href="/projects" className="btn btn-primary">
               View all {countLabel} projects

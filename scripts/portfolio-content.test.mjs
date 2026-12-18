@@ -52,6 +52,12 @@ test("selected projects shows Synapse AI fourth and All Projects fifth", async (
   assert.match(selected, /edsynapse-homepage\.webp/);
   assert.match(selected, /\/go\/project\/synapse-ai\/website/);
   assert.match(selected, /All projects/);
+  assert.match(selected, /Helps Toronto riders see where and when/);
+  assert.match(selected, /Find answers across your documents, tasks, and project notes/);
+  assert.match(selected, /Keep control of your coding agent when you step away from your desk/);
+  assert.match(selected, /Study from your own course materials/);
+  assert.match(selected, /from forecasting driver pay to sorting waste with a robotic arm/);
+  assert.doesNotMatch(selected, /—|served as a static dashboard|open-weight models|multi-agent tutoring platform/i);
 });
 
 test("project catalog removes PixelVault and uses the exact Synapse AI name", async () => {

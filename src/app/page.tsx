@@ -23,13 +23,31 @@ import {
 import { getAllProjects } from "@/lib/content";
 import { jsonLdHtml, personJsonLd } from "@/lib/seo";
 
-const FEATURED_SLUGS = ["ttc-interactive-dashboard", "pdot", "remote-codex-control", "synapse-ai"] as const;
+const SELECTED_PROJECTS = [
+  {
+    slug: "ttc-interactive-dashboard",
+    summary: "Helps Toronto riders see where and when buses, subways, and streetcars were delayed. Explore 1.1 million delay records, see the reported causes, and check current TTC alerts."
+  },
+  {
+    slug: "pdot",
+    summary: "Find answers across your documents, tasks, and project notes in one place. PDot connects to your apps with read-only access."
+  },
+  {
+    slug: "remote-codex-control",
+    summary: "Keep control of your coding agent when you step away from your desk. Review requests from your phone and decide which actions to approve, redirect, or stop."
+  },
+  {
+    slug: "synapse-ai",
+    summary: "Study from your own course materials with tailored notes, flashcards, and quizzes. Teachers can review the study materials and see where students need more help."
+  }
+] as const;
 
 export default async function HomePage() {
   const allProjects = await getAllProjects();
-  const selectedProjects = FEATURED_SLUGS.flatMap((slug) =>
-    allProjects.filter((project) => project.frontmatter.slug === slug)
-  );
+  const selectedProjects = SELECTED_PROJECTS.flatMap(({ slug, summary }) => {
+    const project = allProjects.find(({ frontmatter }) => frontmatter.slug === slug);
+    return project ? [{ ...project.frontmatter, preview: summary }] : [];
+  });
 
   return (
     <Layout roleLine={siteConfig.heroTagline} showAssistant={false}>
@@ -93,7 +111,7 @@ export default async function HomePage() {
           action={<Link href="/projects" className="text-link">All projects</Link>}
         >
           <SelectedProjects
-            projects={selectedProjects.map((project) => project.frontmatter)}
+            projects={selectedProjects}
             totalProjects={allProjects.length}
           />
         </Section>
